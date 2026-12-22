@@ -69,6 +69,60 @@ main{padding-block:28px 64px}.st>*+*{margin-top:18px}.row{display:flex;flex-wrap
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"></div><button id="clock" hidden aria-label="타이머 멈추기"></button>
+<script type="text/plain" id="gs">// AI 윤리 체험관: 학생이 ‘선생님께 보내기’로 보낸 글을 이 스프레드시트에 쌓습니다.
+var SHEET = '받은 글';
+var HEAD = ['날짜', '시각', '반·모둠', '활동', '질문', '답', '구분(지우지 마세요)'];
+
+function sheet_() {
+  var book = SpreadsheetApp.getActiveSpreadsheet(), s = book.getSheetByName(SHEET);
+  if (!s) {
+    s = book.insertSheet(SHEET, 0);
+    s.getRange(1, 1, 1, 7).setValues([HEAD]);
+    s.setFrozenRows(1);
+    s.hideColumns(7);
+  }
+  return s;
+}
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+// 앞에 '를 붙여 수식이나 날짜로 바뀌지 않게 합니다
+function text_(v, n) { return "'" + String(v == null ? '' : v).slice(0, n); }
+
+function doGet() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return out_({ ok: false, busy: true });
+  try { sheet_(); return out_({ ok: true, app: 'ai-ethics-hall' }); }
+  finally { lock.releaseLock(); }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return out_({ ok: false, busy: true });
+  try {
+    var d = JSON.parse(e.postData.contents);
+    if (!/^[a-z0-9]{10,40}$/.test(d.c) || !/^[a-z]{2,8}-[1-9]$/.test(d.act) || !Array.isArray(d.items)) return out_({ ok: false });
+    var s = sheet_(), last = s.getLastRow(), now = new Date(), tz = Session.getScriptTimeZone();
+    if (last > 50000) return out_({ ok: false, full: true });
+    var day = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), time = Utilities.formatDate(now, tz, 'HH:mm');
+    var who = String(d.who || '').replace(/\|/g, ' ').slice(0, 20), base = [d.c, who, d.act, day].join('|') + '|';
+    var at = {}, nth = {}, add = [];
+    if (last > 1) s.getRange(2, 7, last - 1, 1).getValues().forEach(function (r, i) { if (String(r[0]).indexOf(base) === 0) at[r[0]] = i + 2; });
+    d.items.slice(0, 60).forEach(function (t) {
+      var q = String(t[0]).slice(0, 30), key = base + q + '#' + (nth[q] = (nth[q] || 0) + 1);
+      var row = [text_(day, 10), text_(time, 5), text_(who, 20), text_(d.title, 60), text_(t[1], 200), text_(t[2], 2000), text_(key, 150)];
+      // 다시 보낸 글은 같은 줄을 고칩니다
+      if (at[key]) { s.getRange(at[key], 1, 1, 7).setValues([row]); delete at[key]; } else add.push(row);
+    });
+    Object.keys(at).forEach(function (k) { s.getRange(at[k], 6).setValue('(학생이 지움)'); });
+    if (add.length) s.getRange(last + 1, 1, add.length, 7).setValues(add);
+    SpreadsheetApp.flush();
+    return out_({ ok: true });
+  } catch (err) {
+    return out_({ ok: false });
+  } finally { lock.releaseLock(); }
+}
+</script>
 <script>{
 const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fresh=()=>({v:'home',teach:false,p:{},t:{},x:{},l:{},s:{},q:[]});
@@ -184,8 +238,8 @@ A.board=()=>{const i=S.s.sv||0,c=S.s['cr'+i]||{};return `<p>서비스 하나를 
 ${txt('fair.val'+i,'이 사례에서 부딪히는 두 가치는? 무엇을 우선하고 무엇을 포기했나요?','예: 정확도와 공정성')}<h3>최종 결정</h3>${vote('fair.s'+i,'판단 근거와 조건')}`};
 A.speed=()=>{const i=S.s.sp||0,q=S.q[i],k='real.q'+i,sh=S.s.show===i,rv=(S.s.rv||{})[i];
 const acc=[0,1,2,3].reduce((r,n)=>{const t=[0,1,2].map(j=>tot('real.q'+n,j)),a=S.q[n]?.a;if(a!=null&&(S.s.rv||{})[n]){r[0]+=t[a]||0;r[1]+=(t[0]||0)+(t[1]||0)+(t[2]||0)}return r},[0,0]);
-return `<p>자료를 10초만 보고 REAL인지 FAKE인지 골라요.</p>${pager('sp',4,n=>'자료 '+(n+1)+(S.q[n]||pupil()?'':' (비어 있음)'))}
-<div class="mat">${!q&&pupil()?'<p>앞 화면의 자료를 보고 고르세요.</p>':!q?'<p>아직 자료가 없어요.<br>선생님 화면을 켜고 사진이나 글을 넣어 주세요.'+(L.on?' 다른 화면으로 보여 주면서 투표만 받아도 돼요.':'')+'</p>':rv||sh?(q.img?`<img src="${esc(q.img)}" alt="스피드 라운드 자료 ${i+1}">`:`<p>${esc(q.text)}</p>`):`<div>${btn('ten',i,'10초 보기','class="go" style="font-size:24px;padding:14px 26px"')}</div>`}</div>
+return `<p>자료를 10초만 보고 REAL인지 FAKE인지 골라요.</p>${pager('sp',4,n=>'자료 '+(n+1)+(S.q[n]||stu()?'':' (비어 있음)'))}
+<div class="mat">${!q&&stu()?'<p>앞 화면의 자료를 보고 고르세요.</p>':!q?'<p>아직 자료가 없어요.<br>선생님 화면을 켜고 사진이나 글을 넣어 주세요.'+(L.on?' 다른 화면으로 보여 주면서 투표만 받아도 돼요.':'')+'</p>':rv||sh?(q.img?`<img src="${esc(q.img)}" alt="스피드 라운드 자료 ${i+1}">`:`<p>${esc(q.text)}</p>`):`<div>${btn('ten',i,'10초 보기','class="go" style="font-size:24px;padding:14px 26px"')}</div>`}</div>
 ${!q&&L.on?vote(k):q?vote(k)+`<div class="row">${btn('reveal',i,rv?'정답 숨기기':'정답 공개')}${rv?`<h3>정답: ${['REAL','FAKE'][q.a]}</h3>`:''}</div>`:''}
 ${S.teach?`<div class="box"><h3>자료 ${i+1} 넣기</h3><label>사진<input type="file" id="qimg" accept="image/*" data-file="${i}"></label><label>또는 게시물 글<textarea id="qtext" data-q="${i}" rows="3">${esc(q?.text)}</textarea></label><div class="row"><b>정답</b>${['REAL','FAKE'].map((t,j)=>btn('ans',i+'|'+j,t,on((q?.a??0)===j))).join('')}${q?btn('qdel',i,'이 자료 지우기'):''}</div><p class="mut">넣은 자료는 이 기기에만 저장돼요. 실제 유명인이나 실제 학교의 얼굴과 이름은 쓰지 마세요.</p></div>${acc[1]?`<h3>우리 반 정답률 ${Math.round(acc[0]/acc[1]*100)}%</h3>`:''}`:''}
 <h3>나는 왜 속았을까? 진짜라고 믿은 이유를 모두 고르세요</h3>${multi('real.whym')}<h3>나는 정보의 ‘내용’으로 판단했나요, ‘모양’으로 판단했나요?</h3>${vote('real.form')}`};
@@ -221,7 +275,7 @@ const multi=k=>S.teach&&Q[k]?vote(k):`<div class="ops">${MQ[k][1].map((t,i)=>btn
 const times=l=>`<div class="row">${l.map(([m,t])=>btn('time',m*60,`${t} ${m}분`)).join('')}</div>`;
 const conc=(k,q,a)=>`<div class="box">${txt(k,q)}${S.s[k]?`<p><b>${a}</b></p>`:btn('set',k+'|1','확인하기')}</div>`;
 const propose=(k,max,l,ph)=>{const a=S.s[k]||[],n=a.filter(x=>x.on).length,v=S.s[k+'V']||[];a.forEach((x,i)=>{if(x.i==null)x.i=a.reduce((m,y)=>Math.max(m,y.i??-1),-1)+1});
- if(pupil())return `${txt(k==='visaP'?'visa.mine':'fair.mine',l,ph)}${a.length?`<h3>꼭 필요한 것을 ${max}가지까지 고르세요</h3><div class="st">${a.map(x=>btn('pvote',`${k}|${x.i}|${max}`,esc(x.t)+(x.on?' (학급이 고름)':''),`style="display:block;width:100%;text-align:left" ${on(v.includes(x.i))}`)).join('')}</div>`:'<p class="mut">선생님이 제안을 올리면 여기에서 투표할 수 있어요.</p>'}`;
+ if(stu())return `${txt(k==='visaP'?'visa.mine':'fair.mine',l,ph)}${a.length?`<h3>꼭 필요한 것을 ${max}가지까지 고르세요</h3><div class="st">${a.map(x=>btn('pvote',`${k}|${x.i}|${max}`,esc(x.t)+(x.on?' (학급이 고름)':''),`style="display:block;width:100%;text-align:left" ${on(v.includes(x.i))}`)).join('')}</div>`:`<p class="mut">${guest()?'적은 제안은 아래에서 선생님께 보내세요. 투표는 교실에서 함께 해요.':'선생님이 제안을 올리면 여기에서 투표할 수 있어요.'}</p>`}`;
  return `<div class="box"><label>${l}<input id="new-${k}" maxlength="80" placeholder="${esc(ph)}"></label>${btn('addp',k,'제안 올리기','class="go"')}</div>${a.length?`<p>학급이 고른 ${max}가지를 누르세요. 지금 ${n}가지를 골랐어요.</p><div class="st">${a.map((x,i)=>`<div class="row">${btn('selp',`${k}|${i}|${max}`,esc(x.t)+cnt(PK[k],x.i),`style="flex:1;text-align:left" ${on(x.on)}`)}${btn('delp',k+'|'+i,'지우기')}</div>`).join('')}</div>`:''}`};
 const ROLE=[['진행'],['기록'],['발표'],['이의 제기']];
 add('visa.first','둘 다 지킬 수 없다면 먼저 지키고 싶은 원칙',PR.map(p=>[p[0]]));
@@ -289,7 +343,15 @@ i:'<rect x="16" y="92" width="62" height="14" rx="4" fill="#562d76"/><g transfor
 
 /* ---------- 실시간 투표: 선생님 PC의 server.ps1로 열었을 때만 켜진다 ---------- */
 const mem={},cidGet=()=>{try{const c=localStorage.getItem(KEY+'-c');if(c)return c}catch(e){}const c=mem.c||(mem.c=Array.from({length:20},()=>Math.floor(Math.random()*36).toString(36)).join(''));try{localStorage.setItem(KEY+'-c',c)}catch(e){}return c};
-const CID=cidGet(),pupil=()=>L.on&&!L.teach;
+let CID=cidGet();const pupil=()=>L.on&&!L.teach;
+// 공개 주소: 학생용 주소의 ?t= 뒤에 그 선생님의 구글 시트 연결 번호가 들어 있다
+const TID=/^[\w-]{20,120}$/,T=(t=>TID.test(t||'')?t:'')(new URLSearchParams(location.search).get('t')),guest=()=>!!T&&!L.on,stu=()=>pupil()||guest();
+const SH={msg:'',busy:false,url:'',id:(()=>{try{const t=localStorage.getItem(KEY+'-t');return TID.test(t||'')?t:''}catch(e){return''}})()};
+const execUrl=t=>`https://script.google.com/macros/s/${t}/exec`,setSheet=t=>{SH.id=t;try{t?localStorage.setItem(KEY+'-t',t):localStorage.removeItem(KEY+'-t')}catch(e){}};
+const linkOf=t=>(/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://dmlwjd21.github.io/ai-ethics-hall/')+'?t='+t;
+// 한 반이 한꺼번에 보내면 시트가 바쁠 수 있어, 간격을 두고 다시 보낸다
+const toSheet=async o=>{for(let i=0;;i++){let r=null;try{const x=await fetch(execUrl(T),{method:'POST',body:JSON.stringify(o)});r=await x.json()}catch(e){}if(r?.ok)return r;if(i>3||(r&&!r.busy))throw 0;await new Promise(f=>setTimeout(f,1000*2**i+Math.random()*2000))}};
+const clip=(t,ok,bad)=>{const old=()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();let k=false;try{k=document.execCommand('copy')}catch(e){}x.remove();k?ok():bad()};try{navigator.clipboard.writeText(t).then(ok,old)}catch(e){old()}};
 // 내가 고른 것 전체를 {질문: [번호]}로 모은다
 const ballot=()=>{const b={},s=S.s,each=(o,f)=>{for(const k in o||{})if(o[k]!=null)f(k,o[k])};
  each(S.p,(k,v)=>{if(Q[k])b[k]=[v]});['real.whym','fair.src','brain.what'].forEach(k=>{if(s[k]?.length)b[k]=s[k]});if(s.no?.length)b['real.ord']=[s.no[0]];if(s.pk?.length)b['real.pk']=s.pk;['ld','lw'].forEach(k=>{if(s[k]!=null)b['brain.'+k]=[s[k]]});['lb','lm'].forEach(k=>each(s[k],(i,v)=>b['brain.'+k+i]=[v]));
@@ -329,17 +391,17 @@ const poll1=async()=>{const r=await fetch('api/state?c='+CID,{cache:'no-store'})
  re?redraw():patch();return d};
 const loop=async()=>{try{await poll1();if(L.dirty&&!typing())redraw();await flush()}catch(e){if(!L.on)return;L.ok=false;patch()}setTimeout(loop,1200+Math.random()*400)};
 document.addEventListener('focusout',()=>setTimeout(()=>{if(L.dirty)redraw()},150));
-// 접속 주소용 QR (버전 2-L, 32글자까지)
-const qr=t=>{const N=25,bits=[],add=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};if(t.length>32)return'';add(4,4);add(t.length,8);for(const c of t)add(c.charCodeAt(0),8);add(0,Math.min(4,272-bits.length));while(bits.length%8)bits.push(0);
- const d=[];for(let i=0;i<bits.length;i+=8)d.push(parseInt(bits.slice(i,i+8).join(''),2));for(let i=0;d.length<34;i++)d.push(i%2?17:236);
+// 접속 주소용 QR (버전 2~6, 오류 정정 L, 134글자까지)
+const qr=t=>{const V=[[34,10,1],[55,15,1],[80,20,1],[108,26,1],[136,18,2]],vi=V.findIndex(v=>t.length<=v[0]-2);if(vi<0)return'';const [D,EC,BL]=V[vi],N=25+4*vi,bits=[],add=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};add(4,4);add(t.length,8);for(const c of t)add(c.charCodeAt(0),8);add(0,Math.min(4,D*8-bits.length));while(bits.length%8)bits.push(0);
+ const d=[];for(let i=0;i<bits.length;i+=8)d.push(parseInt(bits.slice(i,i+8).join(''),2));for(let i=0;d.length<D;i++)d.push(i%2?17:236);
  const E=[],G=[];let x=1;for(let i=0;i<255;i++){E[i]=x;G[x]=i;x<<=1;if(x>255)x^=285}const mul=(a,b)=>a&&b?E[(G[a]+G[b])%255]:0;
- let g=[1];for(let i=0;i<10;i++){const h=Array(g.length+1).fill(0);g.forEach((v,j)=>{h[j]^=v;h[j+1]^=mul(v,E[i])});g=h}
- const r=[...d,...Array(10).fill(0)];for(let i=0;i<34;i++){const f=r[i];g.forEach((v,j)=>r[i+j]^=mul(v,f))}const w=[...d,...r.slice(34)].flatMap(v=>[7,6,5,4,3,2,1,0].map(i=>v>>i&1));
- const m=Array.from({length:N},()=>Array(N).fill(null)),fin=(R,C)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++)if(m[R+i]&&R+i<N&&C+j>=0&&C+j<N)m[R+i][C+j]=+((i>=0&&i<=6&&(j===0||j===6))||(j>=0&&j<=6&&(i===0||i===6))||(i>1&&i<5&&j>1&&j<5))};fin(0,0);fin(0,18);fin(18,0);
- for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)m[18+i][18+j]=+(Math.max(Math.abs(i),Math.abs(j))!==1);for(let i=8;i<17;i++)m[6][i]=m[i][6]=+(i%2===0);
- for(let i=0;i<15;i++){const b=30660>>i&1;m[i<6?i:i<8?i+1:N-15+i][8]=b;m[8][i<8?N-i-1:i<9?7:14-i]=b}m[17][8]=1;
- let p=0,up=true;for(let c=24;c>0;c-=2){if(c===6)c--;for(let q=0;q<N;q++){const R=up?24-q:q;for(const C of [c,c-1])if(m[R][C]===null)m[R][C]=(w[p++]||0)^((R+C)%2===0?1:0)}up=!up}
- return `<svg id="qr" viewBox="-3 -3 31 31" role="img" aria-label="학생 접속 QR 코드" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h31v31h-31z"/><path fill="#000" d="${m.map((a,R)=>a.map((v,C)=>v?`M${C} ${R}h1v1h-1z`:'').join('')).join('')}"/></svg>`};
+ let g=[1];for(let i=0;i<EC;i++){const h=Array(g.length+1).fill(0);g.forEach((v,j)=>{h[j]^=v;h[j+1]^=mul(v,E[i])});g=h}
+ const K=D/BL,bl=Array.from({length:BL},(_,b)=>d.slice(b*K,b*K+K)),ec=bl.map(b=>{const r=[...b,...Array(EC).fill(0)];for(let i=0;i<K;i++){const f=r[i];g.forEach((v,j)=>r[i+j]^=mul(v,f))}return r.slice(K)}),mix=(a,n)=>Array.from({length:n},(_,i)=>a.map(b=>b[i])).flat(),w=[...mix(bl,K),...mix(ec,EC)].flatMap(v=>[7,6,5,4,3,2,1,0].map(i=>v>>i&1));
+ const m=Array.from({length:N},()=>Array(N).fill(null)),fin=(R,C)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++)if(m[R+i]&&R+i<N&&C+j>=0&&C+j<N)m[R+i][C+j]=+((i>=0&&i<=6&&(j===0||j===6))||(j>=0&&j<=6&&(i===0||i===6))||(i>1&&i<5&&j>1&&j<5))};fin(0,0);fin(0,N-7);fin(N-7,0);
+ for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)m[N-7+i][N-7+j]=+(Math.max(Math.abs(i),Math.abs(j))!==1);for(let i=8;i<N-8;i++)m[6][i]=m[i][6]=+(i%2===0);
+ for(let i=0;i<15;i++){const b=30660>>i&1;m[i<6?i:i<8?i+1:N-15+i][8]=b;m[8][i<8?N-i-1:i<9?7:14-i]=b}m[N-8][8]=1;
+ let p=0,up=true;for(let c=N-1;c>0;c-=2){if(c===6)c--;for(let q=0;q<N;q++){const R=up?N-1-q:q;for(const C of [c,c-1])if(m[R][C]===null)m[R][C]=(w[p++]||0)^((R+C)%2===0?1:0)}up=!up}
+ return `<svg id="qr" viewBox="-3 -3 ${N+6} ${N+6}" role="img" aria-label="학생 접속 QR 코드" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${N+6}v${N+6}h-${N+6}z"/><path fill="#000" d="${m.map((a,R)=>a.map((v,C)=>v?`M${C} ${R}h1v1h-1z`:'').join('')).join('')}"/></svg>`};
 const joinBox=()=>{const u=L.urls[L.ui||0];return `<div class="wrap join"><div>${u?qr(u):''}</div><div class="st"><h2>학생은 여기로 접속하세요</h2>${u?`<p class="url">${esc(u)}</p><p>교실의 같은 와이파이에 연결한 뒤 QR을 찍거나 주소를 입력해요.</p>${L.urls.length>1?`<div class="row">${L.urls.map((x,i)=>btn('ui',i,'주소 '+(i+1),on(i===(L.ui||0)))).join('')}</div><p class="mut">열리지 않으면 다른 주소를 눌러 보세요.</p>`:''}`:'<p>이 PC가 와이파이나 유선망에 연결되어 있지 않아요.</p>'}<p style="font-size:22px"><b id="joined">${L.n}</b>명 접속</p>${btn('join','','닫기')}</div></div>`};
 const gateBox=()=>`<main class="wrap st"><div class="box"><h2>이 기기에 이전 기록이 있어요</h2><p>다른 학생이 쓰던 기기라면 새로 시작하세요. 내가 쓰던 기기라면 이어서 할 수 있어요.</p><div class="row">${btn('gnew','','새로 시작하기','class="go"')}${btn('gkeep','','내 기록 이어서 하기')}</div><p class="mut">새로 시작하면 이 기기의 이전 기록은 지워져요.</p></div></main>`;
 
@@ -414,7 +476,7 @@ const cut=v=>{const m=String(v).match(/^(\w+)-(\d)$/),p=m&&P.find(x=>x.id===m[1]
 // 이 활동에서 고르고 쓴 것: [질문 키, 질문, 답]
 const mine=v=>{const c=cut(v);if(!c)return[];const [p]=c,seen=(S.a||{})[v]||[],o=lines(p).filter(l=>WHERE[l[2]]?WHERE[l[2]]===v:seen.includes(l[2])).map(l=>[l[2],l[0],l[1]]);p.e.forEach((_,n)=>{if(seen.includes(`${p.id}.z${n}0`)&&sent(p,n))o.push([`${p.id}.z`,'오늘의 한 문장',sent(p,n)])});return o};
 const note=()=>{const v=S.v;if(!cut(v))return;const a=(S.a=S.a||{})[v]=S.a[v]||[];document.querySelectorAll('main [data-x],main [data-a=pick]').forEach(e=>{const k=(e.dataset.x||e.dataset.k.split('|')[0]).replace(/\.[rc]$/,'');if(!a.includes(k))a.push(k)})};
-const sendBox=()=>`<div class="box" style="margin-top:28px"><h3>선생님께 보내기</h3><p>이 활동에서 고르고 쓴 것을 보내요. 고친 뒤 다시 보내면 새 내용으로 바뀌어요.</p><div class="row"><label style="flex:1 1 200px">모둠 이름이나 번호<input id="who" data-who maxlength="20" value="${esc(S.who)}" placeholder="3모둠"></label>${btn('submit','','선생님께 보내기','class="go" style="align-self:end"')}</div><p id="subm" role="status">${esc((S.sentAt||{})[S.v]||'')}</p></div>`;
+const sendBox=()=>`<div class="box" style="margin-top:28px"><h3>선생님께 보내기</h3><p>이 활동에서 고르고 쓴 것을 보내요. 고친 뒤 다시 보내면 새 내용으로 바뀌어요.${guest()?' 글은 선생님의 구글 시트에 저장되니, 이름이나 연락처는 쓰지 마세요.':''}</p><div class="row"><label style="flex:1 1 200px">${guest()?'반과 모둠':'모둠 이름이나 번호'}<input id="who" data-who maxlength="20" value="${esc(S.who)}" placeholder="${guest()?'2-3 3모둠':'3모둠'}"></label>${btn('submit','','선생님께 보내기','class="go" style="align-self:end"')}</div><p id="subm" role="status">${esc((S.sentAt||{})[S.v]||'')}</p></div>`;
 const group=v=>L.w.filter(x=>x.act===v);
 const cardOf=(x,v)=>`<div class="box"><div class="row"><h3 style="flex:1">${esc(x.who)}</h3><span class="mut">${esc(x.time)}</span>${btn('deltext',x.id,'지우기')}</div>${x.items.map((t,i)=>`<div><b>${esc(t[1])}</b><p style="white-space:pre-wrap">${esc(t[2])}</p>${/\.mine$/.test(t[0])&&v?btn('cand',`${x.id}|${i}`,'후보로 올리기'):''}</div>`).join('')}</div>`;
 const recvIn=()=>{if(S.v==='texts'){const by=P.flatMap(p=>p.a.map((a,i)=>[p.id+'-'+(i+1),p.t+' '+(i+1)+'. '+a[0]])).filter(a=>group(a[0]).length);return by.length?by.map(a=>`<section class="st"><h3>${a[1]} (${group(a[0]).length})</h3><div class="g2">${group(a[0]).map(x=>cardOf(x)).join('')}</div></section>`).join(''):'<div class="box"><h3>아직 받은 글이 없어요</h3><p>학생이 활동 아래의 ‘선생님께 보내기’를 누르면 여기에 모여요.</p></div>'}
@@ -422,17 +484,25 @@ const recvIn=()=>{if(S.v==='texts'){const by=P.flatMap(p=>p.a.map((a,i)=>[p.id+'
 const recv=()=>`<div id="recv" class="st" style="margin-top:28px">${recvIn()}</div>`;
 const drawRecv=()=>{const e=$('#recv');if(e)e.innerHTML=recvIn();const n=$('#wn');if(n)n.textContent=L.w.length};
 const texts=()=>`<div class="top"><div class="wrap"><h2>받은 글 모아 보기</h2><p>학생이 보낸 글이 활동별로 모여요.</p></div></div><main class="wrap st"><div class="row">${btn('back','','하던 활동으로 돌아가기','class="go"')}${btn('csv','','엑셀용 파일로 저장')}</div><p class="mut">선생님 PC의 ‘받은 글’ 폴더에도 자동으로 저장돼요.</p>${recv()}</main>`;
-const foot=v=>pupil()?sendBox():L.on&&S.teach?recv():S.teach?'<p class="tip"><b>선생님께</b> 지금 주소에서는 학생이 쓴 글과 투표가 모이지 않아요. 선생님 PC에서 ‘수업 시작’ 파일로 열면 실시간으로 받을 수 있어요.</p>':'';
+const foot=v=>stu()?sendBox():L.on&&S.teach?recv():S.teach?`<p class="tip"><b>선생님께</b> ${SH.id?'학생이 보낸 글은 연결해 둔 선생님의 구글 시트에 쌓여요. 학생에게는 ‘글 받기’에 있는 학생용 주소를 주세요.':'학생이 쓴 글을 받으려면 위의 ‘글 받기’에서 선생님의 구글 시트를 연결하세요.'} 이 주소에서는 투표가 손들기 집계로만 돼요.</p>`:'';
+const sheetPage=()=>{const u=SH.id&&linkOf(SH.id);return `<div class="top"><div class="wrap"><h2>글 받기</h2><p>학생이 보낸 글이 선생님의 구글 시트에 쌓여요. 선생님마다 자기 시트를 연결해 쓰세요.</p></div></div><main class="wrap st"><div class="row">${btn('back','','하던 활동으로 돌아가기')}</div>
+${u?`<div class="join"><div style="max-width:340px">${qr(u)}</div><div class="st"><h3>학생에게 이 주소를 주세요</h3><p style="word-break:break-all">${esc(u)}</p><div class="row">${btn('cplink','','학생용 주소 복사','class="go"')}${btn('unlink','','이 기기에서 연결 지우기')}</div><p id="shm" role="status">${esc(SH.msg)}</p><p class="mut">이 주소로 들어온 학생의 글은 선생님 시트의 ‘받은 글’에만 쌓여요. 주소를 아는 사람은 누구나 글을 보낼 수 있으니 수업하는 학생에게만 주세요.</p></div></div><details class="box"><summary><b>다른 시트로 바꾸거나 다시 연결하기</b></summary>`:''}
+<ol class="st" style="padding-left:1.3em"><li><b>새 구글 시트를 만들어요.</b> 주소창에 sheets.new를 입력하면 바로 만들어져요. 메뉴에서 ‘확장 프로그램 → Apps Script’를 눌러요.</li>
+<li><b>코드를 붙여 넣어요.</b> 적혀 있던 글자를 모두 지우고 아래 코드를 붙여 넣은 뒤 저장(Ctrl+S)해요.<div class="row" style="margin-top:8px">${btn('cpcode','','코드 복사','class="go"')}<span id="cpm" role="status"></span></div><details style="margin-top:8px"><summary>코드 보기</summary><textarea readonly rows="10" aria-label="구글 시트에 붙여 넣을 코드" style="font-family:monospace;font-size:13px">${esc($('#gs').textContent)}</textarea></details></li>
+<li><b>배포해요.</b> 오른쪽 위 ‘배포 → 새 배포’에서 톱니바퀴를 눌러 ‘웹 앱’을 골라요. ‘다음 사용자 인증 정보로 실행’은 <b>나</b>, ‘액세스 권한이 있는 사용자’는 <b>모든 사용자</b>로 바꾸고 ‘배포’를 눌러요.</li>
+<li><b>권한을 허용해요.</b> 내 계정을 골라요. ‘Google에서 확인하지 않은 앱’ 화면이 나오면, 직접 붙여 넣은 코드라서 나오는 안내예요. ‘고급’을 누르고 아래의 이동 링크를 눌러 허용해요.</li>
+<li><b>웹 앱 URL을 붙여 넣어요.</b><label>웹 앱 URL (/exec로 끝나요)<input id="shu" value="${esc(SH.url)}" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label><div class="row" style="margin-top:8px">${btn('chk','',SH.busy?'확인하는 중':'연결 확인','class="go"'+(SH.busy?' disabled':''))}</div>${u?'':`<p id="shm" role="status">${esc(SH.msg)}</p>`}</li></ol>${u?'</details>':''}
+<p class="mut">학교 구글 계정은 ‘모든 사용자’를 고를 수 없을 때가 있어요. 그럴 때는 개인 계정으로 만드세요.</p></main>`};
 const backRow=()=>{const c=cut(S.back||'');return `<div class="row">${btn('back','',c?`‘${c[2]}’ 활동으로 돌아가기`:/-0$/.test(S.back||'')?'여는 이야기로 돌아가기':'처음 화면으로',c?'':'class="go"')}${c?(()=>{const n=c[1]<c[0].a.length?c[0].id+'-'+(c[1]+1):(P[P.indexOf(c[0])+1]?.id||'')+'-0';return n==='-0'?'':btn('go',n,c[1]<c[0].a.length?`다음 활동: ${cut(n)[2]}`:`다음 프로그램: ${P[P.indexOf(c[0])+1].t}`,'class="go"')})():''}</div>`};
 const record=()=>{const any=P.filter(p=>lines(p).length||sents(p).length);return `<div class="top" style="padding-bottom:22px"><div class="wrap"><h2>내 기록</h2><p>고른 것과 적은 이유가 이 기기에 모여 있어요.</p></div></div><main class="wrap st">${backRow()}
 <div class="row">${btn('copy','','기록 복사하기')}${btn('reset','',armed?'한 번 더 누르면 모두 지워져요':'새로 시작하기')}<span id="msg" role="status"></span></div>
 ${any.length?any.map(p=>`<section class="st"><h3>${p.t}</h3>${sents(p).map(t=>`<p class="note">${esc(t)}</p>`).join('')}${lines(p).map(l=>`<div><b>${esc(l[0])}</b><p>${esc(l[1])}</p></div>`).join('')}</section>`).join('<hr>'):'<div class="box"><h3>아직 기록이 없어요</h3><p>활동에서 고른 것과 이유가 여기에 차례로 쌓여요.</p></div>'}</main>`};
 const home=()=>`<div class="hero"><div class="wrap"><div class="open"><div><h1>AI 윤리 체험관</h1><p>읽고 끝내지 않아요. 심사관, 설계자, 팩트체크 위원, 배심원이 되어 직접 결정하고 그 결과를 마주해요.</p></div>${film('home')}</div><div class="gates">${P.map(p=>btn('go',p.id+'-0',`<svg viewBox="0 0 120 120" aria-hidden="true">${p.i}</svg><i>${p.h}</i><b>${p.t}</b><small>${p.s}</small>`,'class="gate"')).join('')}</div></div></div>
-<main class="wrap g2"><div class="st"><h3>학생이 쓸 때</h3><p>정답을 맞히는 활동이 아니에요. 무엇을 기준으로 왜 그렇게 판단했는지 적는 것이 가장 중요해요. 이름은 쓰지 않아도 돼요.</p></div><div class="st"><h3>선생님이 전자칠판에 띄울 때</h3><p>위의 ‘선생님 화면’을 켜면 선택지를 누를 때마다 한 명씩 집계돼요. 타이머와 발문도 함께 나와요. 수업용 폴더의 ‘수업 시작’ 파일로 열면 학생이 각자 기기에서 고른 것이 바로 집계돼요.</p></div></main>`;
+<main class="wrap g2"><div class="st"><h3>학생이 쓸 때</h3><p>정답을 맞히는 활동이 아니에요. 무엇을 기준으로 왜 그렇게 판단했는지 적는 것이 가장 중요해요. 이름은 쓰지 않아도 돼요.</p></div><div class="st"><h3>선생님이 전자칠판에 띄울 때</h3><p>위의 ‘선생님 화면’을 켜면 선택지를 누를 때마다 한 명씩 집계돼요. 타이머와 발문도 함께 나와요. ‘글 받기’에서 구글 시트를 연결하면 학생이 쓴 글을 모을 수 있어요. 수업용 폴더의 ‘수업 시작’ 파일로 열면 학생이 각자 기기에서 고른 것이 바로 집계돼요.</p></div></main>`;
 const render=()=>{const f=document.activeElement,fk=f?.dataset?.a?[f.dataset.a,f.dataset.k]:null,y=scrollY,nx=0;
  const m=S.v.match(/^(\w+)-(\d)$/),p=m&&P.find(x=>x.id===m[1]),n=p?Math.min(p.a.length,+m[2]):0;let b;
- if(S.v==='record')b=record();else if(S.v==='texts'&&L.on&&S.teach)b=texts();else if(!p)b=home();else b=`<div class="top"><div class="wrap"><h2>${p.t}</h2><p>${p.h}. ${p.s}</p><nav aria-label="동기유발"><b>시작</b>${btn('go',p.id+'-0','여는 이야기',n===0?'aria-current="true"':'')}</nav>${[0,4].map(o=>`<nav aria-label="${p.n+(o?1:0)}차시"><b>${p.n+(o?1:0)}차시</b>${p.a.slice(o,o?99:4).map((a,i)=>btn('go',p.id+'-'+(o+i+1),`${a[0]==='수업을 마치며'?'':o+i+1+'. '}${a[0]}`,n===o+i+1?'aria-current="true"':'')).join('')}</nav>`).join('')}</div></div><main class="wrap st">${n?`<h2>${p.a[n-1][0]}</h2>${p.a[n-1][1]()}${foot(S.v)}`:`<h2>${FILMS[p.id][0]}</h2>${film(p.id)}`}<div class="row" style="justify-content:space-between;margin-top:36px">${n?btn('go',p.id+'-'+(n-1),n>1?'이전 활동':'여는 이야기'):'<span></span>'}${n<p.a.length?btn('go',p.id+'-'+(n+1),n?'다음 활동':'활동 시작하기','class="go"'):btn('go','record','내 기록 보기','class="go"')}</div></main>`;
- $('#app').innerHTML=`<header><div class="wrap">${btn('go','home','AI 윤리 체험관','class="logo"')}${btn('go','record','내 기록')}${L.on?'<span id="net" role="status"></span>':''}${pupil()?'':btn('teach','','선생님 화면',on(S.teach))}</div></header>${S.teach?`<div class="tb"><div class="wrap"><b>타이머</b>${[1,2,3,5,8].map(t=>btn('time',t*60,t+'분')).join('')}<span style="flex:1"></span>${L.on?btn('join','','학생 접속 QR',on(L.join))+btn('go','texts',`받은 글 <span id="wn">${L.w.length}</span>`,on(S.v==='texts'))+btn('follow','','학생 화면 함께 이동',on(L.follow)):''}${btn('zero','',L.on?'이 화면 다시 투표':'이 화면 집계 지우기')}${L.on?btn('newc','',L.arm?'한 번 더 누르면 투표가 모두 지워져요':'새 반 시작'):''}</div></div>`:''}${L.on&&S.teach&&L.join?joinBox():''}${L.gate&&pupil()?gateBox():b}`;patch();note();share();flush();if(!$('#film')&&F.id){clearTimeout(F.tm);F.id='';F.play=false;talk('')}
+ if(S.v==='record')b=record();else if(S.v==='texts'&&L.on&&S.teach)b=texts();else if(S.v==='sheet'&&S.teach&&!L.on)b=sheetPage();else if(!p)b=home();else b=`<div class="top"><div class="wrap"><h2>${p.t}</h2><p>${p.h}. ${p.s}</p><nav aria-label="동기유발"><b>시작</b>${btn('go',p.id+'-0','여는 이야기',n===0?'aria-current="true"':'')}</nav>${[0,4].map(o=>`<nav aria-label="${p.n+(o?1:0)}차시"><b>${p.n+(o?1:0)}차시</b>${p.a.slice(o,o?99:4).map((a,i)=>btn('go',p.id+'-'+(o+i+1),`${a[0]==='수업을 마치며'?'':o+i+1+'. '}${a[0]}`,n===o+i+1?'aria-current="true"':'')).join('')}</nav>`).join('')}</div></div><main class="wrap st">${n?`<h2>${p.a[n-1][0]}</h2>${p.a[n-1][1]()}${foot(S.v)}`:`<h2>${FILMS[p.id][0]}</h2>${film(p.id)}`}<div class="row" style="justify-content:space-between;margin-top:36px">${n?btn('go',p.id+'-'+(n-1),n>1?'이전 활동':'여는 이야기'):'<span></span>'}${n<p.a.length?btn('go',p.id+'-'+(n+1),n?'다음 활동':'활동 시작하기','class="go"'):btn('go','record','내 기록 보기','class="go"')}</div></main>`;
+ $('#app').innerHTML=`<header><div class="wrap">${btn('go','home','AI 윤리 체험관','class="logo"')}${btn('go','record','내 기록')}${L.on?'<span id="net" role="status"></span>':''}${stu()?'':btn('teach','','선생님 화면',on(S.teach))}</div></header>${S.teach?`<div class="tb"><div class="wrap"><b>타이머</b>${[1,2,3,5,8].map(t=>btn('time',t*60,t+'분')).join('')}<span style="flex:1"></span>${L.on?btn('join','','학생 접속 QR',on(L.join))+btn('go','texts',`받은 글 <span id="wn">${L.w.length}</span>`,on(S.v==='texts'))+btn('follow','','학생 화면 함께 이동',on(L.follow)):window.claude?'':btn('go','sheet','글 받기',on(S.v==='sheet'))}${btn('zero','',L.on?'이 화면 다시 투표':'이 화면 집계 지우기')}${L.on?btn('newc','',L.arm?'한 번 더 누르면 투표가 모두 지워져요':'새 반 시작'):''}</div></div>`:''}${L.on&&S.teach&&L.join?joinBox():''}${L.gate&&pupil()?gateBox():b}`;patch();note();share();flush();if(!$('#film')&&F.id){clearTimeout(F.tm);F.id='';F.play=false;talk('')}
  scrollTo(0,y);
  if(fk)[...document.querySelectorAll('[data-a]')].find(e=>e.dataset.a===fk[0]&&e.dataset.k===fk[1])?.focus({preventScroll:true});save()};
 
@@ -443,14 +513,19 @@ const timer=(s,f)=>{clearInterval(tid);after=f;end=Date.now()+s*1000;clk.hidden=
 clk.onclick=stop;
 
 /* ---------- 조작 ---------- */
-const go=v=>{if(L.on&&L.teach){L.join=false;if(L.follow&&(v==='home'||/-\d$/.test(v)))tell({a:'go',v})}if((v==='record'||v==='texts')&&S.v!=='record'&&S.v!=='texts')S.back=S.v;S.v=v;armed=false;sel=null;S.s.show=null;try{if(location.hash.slice(1)!==v)location.hash=v}catch(e){}render();scrollTo(0,0)};
+const go=v=>{if(L.on&&L.teach){L.join=false;if(L.follow&&(v==='home'||/-\d$/.test(v)))tell({a:'go',v})}if(['record','texts','sheet'].includes(v)&&!['record','texts','sheet'].includes(S.v))S.back=S.v;S.v=v;armed=false;sel=null;S.s.show=null;try{if(location.hash.slice(1)!==v)location.hash=v}catch(e){}render();scrollTo(0,0)};
 const place=(i,j)=>{const c=S.s.cd||0,a=S.s.so=S.s.so||[{}];(a[c]=a[c]||{})[i]=j;sel=null};
 const obj=k=>S.s[k]=S.s[k]||{},tog=(o,k,v)=>o[k]===v?delete o[k]:o[k]=v;
 const H={go,back(){go(S.back||'home')},openw(){L.openw=!L.openw},deltext(i){tell({a:'deltext',v:i})},
  cand(id,i){const x=L.w.find(x=>x.id===+id),k=S.v==='visa-8'?'visaP':'fairP',a=S.s[k]=S.s[k]||[],t=x?.items[i]?.[2]?.trim().slice(0,80);if(t&&a.length<20&&!a.some(y=>y.t===t))a.push({t,i:a.reduce((m,y)=>Math.max(m,y.i??-1),-1)+1})},
  csv(){const c=v=>'"'+String(v).replace(/^([=+\-@\t])/,"'$1").replace(/"/g,'""')+'"',rows=[['시각','모둠','활동','질문','답'],...L.w.flatMap(x=>x.items.map(t=>[x.time,x.who,x.title,t[1],t[2]]))],a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}));a.download='받은 글.csv';a.click()},
  submit(){const v=S.v,o=mine(v),say=t=>{(S.sentAt=S.sentAt||{})[v]=t;const e=$('#subm');if(e&&S.v===v)e.textContent=t;save()};if(!(S.who||'').trim()){say('모둠 이름이나 번호를 먼저 써 주세요.');return}if(!o.length){say('아직 고르거나 쓴 것이 없어요.');return}const c=cut(v),d=new Date();
-  say('보내는 중이에요.');post('submit',{c:CID,sid:L.sid,act:v,who:S.who.trim(),title:`${c[0].t} ${c[1]}. ${c[2]}`,d:o.slice(0,60).map(r=>r.map(t=>String(t).slice(0,2000).replace(/[\x1e\x1f]/g,' ')).join('\x1f')).join('\x1e')}).then(r=>say(r.ok?`${d.getHours()}시 ${d.getMinutes()}분에 보냈어요.`:'보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'),()=>say('보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.'))},fplay(){const s=FILMS[F.id][1];if(!F.play&&F.i===s.length-1)F.i=0;F.play=!F.play;show()},fgo(i){F.i=+i;show()},fvoice(){F.voice=!F.voice;show()},teach(){S.teach=!S.teach},
+  if(L.sending)return;say('보내는 중이에요. 잠시 기다려 주세요.');L.sending=true;(guest()?toSheet({c:CID,act:v,who:S.who.trim(),title:`${c[0].t} ${c[1]}. ${c[2]}`,items:o.slice(0,60)}):post('submit',{c:CID,sid:L.sid,act:v,who:S.who.trim(),title:`${c[0].t} ${c[1]}. ${c[2]}`,d:o.slice(0,60).map(r=>r.map(t=>String(t).slice(0,2000).replace(/[\x1e\x1f]/g,' ')).join('\x1f')).join('\x1e')})).finally(()=>L.sending=false).then(r=>say(r.ok?`${d.getHours()}시 ${d.getMinutes()}분에 보냈어요.`:'보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'),()=>say('보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.'))},fplay(){const s=FILMS[F.id][1];if(!F.play&&F.i===s.length-1)F.i=0;F.play=!F.play;show()},fgo(i){F.i=+i;show()},fvoice(){F.voice=!F.voice;show()},teach(){S.teach=!S.teach},
+ cpcode(){const m=t=>{const e=$('#cpm');if(e)e.textContent=t};clip($('#gs').textContent,()=>m('복사했어요.'),()=>m('복사가 막혀 있어요. ‘코드 보기’를 열어 직접 복사해 주세요.'))},
+ cplink(){const m=t=>{const e=$('#shm');if(e)e.textContent=t};clip(linkOf(SH.id),()=>m('복사했어요.'),()=>m('복사가 막혀 있어요. 위 주소를 직접 선택해 복사해 주세요.'))},
+ unlink(){setSheet('');SH.url='';SH.msg='연결을 지웠어요. 시트에 쌓인 글은 그대로 있어요.'},
+ async chk(){const u=$('#shu').value.trim(),m=u.match(/^https:\/\/script\.google\.com\/(?:a\/)?(?:macros\/)?(?:[\w.-]+\/)?s\/([\w-]{20,120})\/exec/);SH.url=u;if(!m){SH.msg='웹 앱 URL이 아니에요. script.google.com으로 시작하고 /exec로 끝나는 주소를 붙여 넣어 주세요.';return render()}
+  SH.busy=true;SH.msg='';render();let r=null;try{r=await(await fetch(execUrl(m[1]))).json()}catch(e){}SH.busy=false;if(r?.ok&&r.app==='ai-ethics-hall'){setSheet(m[1]);SH.url='';SH.msg='연결됐어요. 시트에 ‘받은 글’ 탭이 생겼는지 확인해 보세요.'}else SH.msg=r?.busy?'시트가 바빠요. 잠시 뒤 다시 눌러 주세요.':'연결하지 못했어요. ‘액세스 권한이 있는 사용자’가 ‘모든 사용자’인지, 권한을 허용했는지 확인해 주세요.';if(S.v==='sheet')render()},
  pick(k,i){if(S.teach){const t=S.t[k]=S.t[k]||[];t[i]=(t[i]||0)+1;for(let n=0;n<Q[k][1].length;n++)t[n]=t[n]||0}else S.p[k]===+i?delete S.p[k]:S.p[k]=+i},
  minus(k,i){const t=S.t[k];if(t?.[i])t[i]--},
  zero(){const k=new Set([...document.querySelectorAll('[data-n],[data-avg]')].map(e=>(e.dataset.n||e.dataset.avg).split('|')[0]));k.forEach(x=>delete S.t[x]);if(L.on&&k.size)tell({a:'clear',v:[...k].join(',')})},
@@ -467,11 +542,11 @@ const H={go,back(){go(S.back||'home')},openw(){L.openw=!L.openw},deltext(i){tell
  pk(i){const a=S.s.pk=S.s.pk||[],n=a.indexOf(+i);n<0?a.push(+i):a.splice(n,1)},star(i,n){const o=obj('star');o[i]=o[i]===+n?+n-1:+n},
  time(s){timer(+s)},ten(i){S.s.show=+i;timer(10,()=>{S.s.show=null;render()})},
  reveal(i){const o=obj('rv');o[i]=!o[i];S.s.show=null},ans(i,j){(S.q[i]=S.q[i]||{text:''}).a=+j},qdel(i){S.q[i]=null},
- reset(){if(!armed){armed=true;return}const q=S.q,t=S.teach,c=S.t,d=S.sid,z=S.z;S=fresh();S.q=q;S.teach=t;if(L.on){S.t=c;S.sid=d;S.z=z;L.shared=L.teach?L.shared:{}}S.v='record';armed=false}};
+ reset(){if(!armed){armed=true;return}const q=S.q,t=S.teach,c=S.t,d=S.sid,z=S.z;S=fresh();S.q=q;S.teach=t;if(L.on){S.t=c;S.sid=d;S.z=z;L.shared=L.teach?L.shared:{}}S.v='record';armed=false;if(guest()){mem.c='';try{localStorage.removeItem(KEY+'-c')}catch(e){}CID=cidGet()}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=b.dataset.k;
  if(a==='copy'){const t=P.map(p=>{const l=lines(p),s=sents(p).join('\n');return l.length||s?`[${p.t}]\n${s?s+'\n':''}${l.map(x=>`- ${x[0]}: ${x[1]}`).join('\n')}`:''}).filter(Boolean).join('\n\n');const m=$('#msg');if(!t){m.textContent='아직 복사할 기록이 없어요.';return}
   const old=()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();let k=false;try{k=document.execCommand('copy')}catch(e){}x.remove();return k},bad=()=>m.textContent=old()?'복사했어요. 과제함이나 게시판에 붙여 넣으세요.':'복사가 막혀 있어요. 아래 글을 직접 선택해 복사해 주세요.';try{navigator.clipboard.writeText(t).then(()=>m.textContent='복사했어요. 과제함이나 게시판에 붙여 넣으세요.',bad)}catch(x){bad()}return}
- if(a!=='reset')armed=false;if(a!=='newc')L.arm=false;H[a](...k.split('|'));if(!['go','back','csv','submit','deltext'].includes(a)&&a[0]!=='f'||a==='first'||a==='follow')render()});
+ if(a!=='reset')armed=false;if(a!=='newc')L.arm=false;H[a](...k.split('|'));if(!['go','back','csv','submit','deltext','chk','cpcode','cplink'].includes(a)&&a[0]!=='f'||a==='first'||a==='follow')render()});
 document.addEventListener('input',e=>{const d=e.target.dataset;if('who'in d){S.who=e.target.value;save()}else if(d.x){const m=$('#subm');if(m?.textContent&&S.sentAt?.[S.v])m.textContent=S.sentAt[S.v]='고친 내용은 아직 보내지 않았어요.';S.x[d.x]=e.target.value;if(d.l)S.l[d.x]=d.l;save()}else if(d.q){const i=+d.q;S.q[i]=e.target.value.trim()?{a:0,...S.q[i],img:null,text:e.target.value}:null;save()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d.q)render();if(d.file==null||!e.target.files[0])return;const i=+d.file,u=URL.createObjectURL(e.target.files[0]),im=new Image();
  im.onload=()=>{const r=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.q[i]={a:S.q[i]?.a??0,text:'',img:c.toDataURL('image/jpeg',.8)};URL.revokeObjectURL(u);render()};im.src=u});
@@ -479,6 +554,6 @@ document.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-card
 document.addEventListener('dragover',e=>{if(e.target.closest?.('[data-col]')&&sel!=null)e.preventDefault()});
 document.addEventListener('drop',e=>{const c=e.target.closest?.('[data-col]');if(c&&sel!=null){e.preventDefault();place(sel,+c.dataset.col);render()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';if(h!==S.v)go(h)});
-const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s)S={...fresh(),...s};S.s.show=null;S.v=location.hash.slice(1)||(d?.S?S.v:'home');render();if(location.protocol==='http:')loop()};
+const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s)S={...fresh(),...s};S.s.show=null;if(T){S.teach=false;if(S.sentTo!==T){S.sentTo=T;S.sentAt={}}}S.v=location.hash.slice(1)||(d?.S?S.v:'home');render();if(location.protocol==='http:')loop()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
