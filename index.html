@@ -89,10 +89,22 @@ function out_(o) {
 // 앞에 '를 붙여 수식이나 날짜로 바뀌지 않게 합니다
 function text_(v, n) { return "'" + String(v == null ? '' : v).slice(0, n); }
 
-function doGet() {
+// 배포한 주소를 선생님이 열면 앱에 연결하는 버튼을 보여 줍니다
+var APP = 'https://dmlwjd21.github.io/ai-ethics-hall/';
+function page_() {
+  var id = '';
+  try { id = (String(ScriptApp.getService().getUrl()).match(/\/s\/([\w-]{20,120})\/exec/) || [])[1] || ''; } catch (err) {}
+  var a = 'style="display:inline-block;background:#b8501f;color:#fff;padding:14px 22px;border-radius:10px;font-weight:700;text-decoration:none"';
+  return HtmlService.createHtmlOutput('<div style="font:18px/1.7 sans-serif;max-width:640px;margin:40px auto;padding:0 16px"><h2>시트가 준비됐어요</h2>' + (id
+    ? '<p>아래 버튼을 누르면 앱이 열려요. 앱에서 ‘연결하기’를 누르면 학생용 주소와 QR이 나와요.</p><p><a ' + a + ' target="_top" href="' + APP + '?connect=' + id + '">앱에 연결하기</a></p>'
+    : '<p>이 창의 주소를 모두 복사해, 앱의 ‘선생님 화면 → 글 받기 → 웹 앱 URL 직접 넣기’에 붙여 넣어 주세요.</p><p><a ' + a + ' target="_top" href="' + APP + '">앱 열기</a></p>')
+    + '<p>이 주소는 선생님용이에요. 학생에게는 앱에서 나온 학생용 주소를 주세요.</p></div>').setTitle('AI 윤리 체험관 글 받기');
+}
+
+function doGet(e) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return out_({ ok: false, busy: true });
-  try { sheet_(); return out_({ ok: true, app: 'ai-ethics-hall' }); }
+  try { sheet_(); return e && e.parameter && e.parameter.check ? out_({ ok: true, app: 'ai-ethics-hall' }) : page_(); }
   finally { lock.releaseLock(); }
 }
 
@@ -346,7 +358,8 @@ const mem={},cidGet=()=>{try{const c=localStorage.getItem(KEY+'-c');if(c)return 
 let CID=cidGet();const pupil=()=>L.on&&!L.teach;
 // 공개 주소: 학생용 주소의 ?t= 뒤에 그 선생님의 구글 시트 연결 번호가 들어 있다
 const TID=/^[\w-]{20,120}$/,T=(t=>TID.test(t||'')?t:'')(new URLSearchParams(location.search).get('t')),guest=()=>!!T&&!L.on,stu=()=>pupil()||guest();
-const SH={msg:'',busy:false,url:'',id:(()=>{try{const t=localStorage.getItem(KEY+'-t');return TID.test(t||'')?t:''}catch(e){return''}})()};
+const TPL='https://docs.google.com/spreadsheets/d/1-WIgs4cBYj4nWpMchttXMP-HytNl1j4-zMuyvNvvm2w/copy',CON=(t=>TID.test(t||'')?t:'')(new URLSearchParams(location.search).get('connect'));
+const SH={msg:'',busy:false,url:'',ask:'',id:(()=>{try{const t=localStorage.getItem(KEY+'-t');return TID.test(t||'')?t:''}catch(e){return''}})()};
 const execUrl=t=>`https://script.google.com/macros/s/${t}/exec`,setSheet=t=>{SH.id=t;try{t?localStorage.setItem(KEY+'-t',t):localStorage.removeItem(KEY+'-t')}catch(e){}};
 const linkOf=t=>(/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://dmlwjd21.github.io/ai-ethics-hall/')+'?t='+t;
 // 한 반이 한꺼번에 보내면 시트가 바쁠 수 있어, 간격을 두고 다시 보낸다
@@ -485,13 +498,15 @@ const recv=()=>`<div id="recv" class="st" style="margin-top:28px">${recvIn()}</d
 const drawRecv=()=>{const e=$('#recv');if(e)e.innerHTML=recvIn();const n=$('#wn');if(n)n.textContent=L.w.length};
 const texts=()=>`<div class="top"><div class="wrap"><h2>받은 글 모아 보기</h2><p>학생이 보낸 글이 활동별로 모여요.</p></div></div><main class="wrap st"><div class="row">${btn('back','','하던 활동으로 돌아가기','class="go"')}${btn('csv','','엑셀용 파일로 저장')}</div><p class="mut">선생님 PC의 ‘받은 글’ 폴더에도 자동으로 저장돼요.</p>${recv()}</main>`;
 const foot=v=>stu()?sendBox():L.on&&S.teach?recv():S.teach?`<p class="tip"><b>선생님께</b> ${SH.id?'학생이 보낸 글은 연결해 둔 선생님의 구글 시트에 쌓여요. 학생에게는 ‘글 받기’에 있는 학생용 주소를 주세요.':'학생이 쓴 글을 받으려면 위의 ‘글 받기’에서 선생님의 구글 시트를 연결하세요.'} 이 주소에서는 투표가 손들기 집계로만 돼요.</p>`:'';
-const sheetPage=()=>{const u=SH.id&&linkOf(SH.id);return `<div class="top"><div class="wrap"><h2>글 받기</h2><p>학생이 보낸 글이 선생님의 구글 시트에 쌓여요. 선생님마다 자기 시트를 연결해 쓰세요.</p></div></div><main class="wrap st"><div class="row">${btn('back','','하던 활동으로 돌아가기')}</div>
-${u?`<div class="join"><div style="max-width:340px">${qr(u)}</div><div class="st"><h3>학생에게 이 주소를 주세요</h3><p style="word-break:break-all">${esc(u)}</p><div class="row">${btn('cplink','','학생용 주소 복사','class="go"')}${btn('unlink','','이 기기에서 연결 지우기')}</div><p id="shm" role="status">${esc(SH.msg)}</p><p class="mut">이 주소로 들어온 학생의 글은 선생님 시트의 ‘받은 글’에만 쌓여요. 주소를 아는 사람은 누구나 글을 보낼 수 있으니 수업하는 학생에게만 주세요.</p></div></div><details class="box"><summary><b>다른 시트로 바꾸거나 다시 연결하기</b></summary>`:''}
-<ol class="st" style="padding-left:1.3em"><li><b>새 구글 시트를 만들어요.</b> 주소창에 sheets.new를 입력하면 바로 만들어져요. 메뉴에서 ‘확장 프로그램 → Apps Script’를 눌러요.</li>
-<li><b>코드를 붙여 넣어요.</b> 적혀 있던 글자를 모두 지우고 아래 코드를 붙여 넣은 뒤 저장(Ctrl+S)해요.<div class="row" style="margin-top:8px">${btn('cpcode','','코드 복사','class="go"')}<span id="cpm" role="status"></span></div><details style="margin-top:8px"><summary>코드 보기</summary><textarea readonly rows="10" aria-label="구글 시트에 붙여 넣을 코드" style="font-family:monospace;font-size:13px">${esc($('#gs').textContent)}</textarea></details></li>
-<li><b>배포해요.</b> 오른쪽 위 ‘배포 → 새 배포’에서 톱니바퀴를 눌러 ‘웹 앱’을 골라요. ‘다음 사용자 인증 정보로 실행’은 <b>나</b>, ‘액세스 권한이 있는 사용자’는 <b>모든 사용자</b>로 바꾸고 ‘배포’를 눌러요.</li>
-<li><b>권한을 허용해요.</b> 내 계정을 골라요. ‘Google에서 확인하지 않은 앱’ 화면이 나오면, 직접 붙여 넣은 코드라서 나오는 안내예요. ‘고급’을 누르고 아래의 이동 링크를 눌러 허용해요.</li>
-<li><b>웹 앱 URL을 붙여 넣어요.</b><label>웹 앱 URL (/exec로 끝나요)<input id="shu" value="${esc(SH.url)}" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label><div class="row" style="margin-top:8px">${btn('chk','',SH.busy?'확인하는 중':'연결 확인','class="go"'+(SH.busy?' disabled':''))}</div>${u?'':`<p id="shm" role="status">${esc(SH.msg)}</p>`}</li></ol>${u?'</details>':''}
+const sheetPage=()=>{const u=SH.id&&linkOf(SH.id),busy=(l,k='')=>btn('chk',k,SH.busy?'확인하는 중':l,'class="go"'+(SH.busy?' disabled':''));return `<div class="top"><div class="wrap"><h2>글 받기</h2><p>학생이 보낸 글이 선생님의 구글 시트에 쌓여요. 선생님마다 자기 시트를 연결해 쓰세요.</p></div></div><main class="wrap st"><div class="row">${btn('back','','하던 활동으로 돌아가기')}</div>
+<p id="shm" role="status">${esc(SH.msg)}</p>
+${SH.ask?`<div class="box"><h3>방금 배포한 시트를 연결할까요?</h3><p>${u?'지금 연결된 시트 대신 이 시트로 글을 받게 돼요. ':''}내가 만든 시트에서 넘어왔을 때만 연결하세요.</p><div class="row">${busy('연결하기',SH.ask)}${btn('noask','','연결하지 않기')}</div></div>`:''}
+${u?`<div class="join"><div style="max-width:340px">${qr(u)}</div><div class="st"><h3>학생에게 이 주소를 주세요</h3><p style="word-break:break-all">${esc(u)}</p><div class="row">${btn('cplink','','학생용 주소 복사','class="go"')}${btn('unlink','','이 기기에서 연결 지우기')}</div><p id="cpl" role="status"></p><p class="mut">이 주소로 들어온 학생의 글은 선생님 시트의 ‘받은 글’에만 쌓여요. 주소를 아는 사람은 누구나 글을 보낼 수 있으니 수업하는 학생에게만 주세요.</p></div></div><details class="box"><summary><b>다른 시트로 바꾸거나 다시 연결하기</b></summary>`:''}
+<ol class="st" style="padding-left:1.3em"><li><b>내 구글 드라이브에 시트를 복사해요.</b> 코드까지 함께 복사돼요.<p style="margin-top:8px"><a href="${TPL}" target="_blank" rel="noopener"><b>시트 사본 만들기</b></a></p></li>
+<li><b>배포해요.</b> 복사한 시트에서 ‘확장 프로그램 → Apps Script’를 열고, 오른쪽 위 ‘배포 → 새 배포’에서 톱니바퀴를 눌러 ‘웹 앱’을 골라요. ‘다음 사용자 인증 정보로 실행’은 <b>나</b>, ‘액세스 권한이 있는 사용자’는 <b>모든 사용자</b>인지 보고 ‘배포’를 눌러요.</li>
+<li><b>권한을 허용해요.</b> ‘액세스 승인’을 누르고 내 계정을 골라요. ‘Google에서 확인하지 않은 앱’ 화면이 나오면 ‘고급’을 누르고 아래의 이동 링크를 눌러 허용해요.</li>
+<li><b>웹 앱 URL을 눌러요.</b> ‘앱에 연결하기’ 버튼이 나와요. 누르면 이 화면으로 돌아와 학생용 주소와 QR을 받을 수 있어요.</li></ol>
+<details${SH.url?' open':''}><summary>버튼이 안 나올 때: 웹 앱 URL 직접 넣기</summary><div class="st" style="margin-top:12px"><label>웹 앱 URL (/exec로 끝나요)<input id="shu" value="${esc(SH.url)}" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label><div class="row">${busy('연결 확인')}</div><p>사본을 만들 수 없다면 새 구글 시트의 Apps Script에 아래 코드를 직접 붙여 넣어도 돼요.</p><div class="row">${btn('cpcode','','코드 복사')}<span id="cpm" role="status"></span></div><textarea readonly rows="8" aria-label="구글 시트에 붙여 넣을 코드" style="font-family:monospace;font-size:13px">${esc($('#gs').textContent)}</textarea></div></details>${u?'</details>':''}
 <p class="mut">학교 구글 계정은 ‘모든 사용자’를 고를 수 없을 때가 있어요. 그럴 때는 개인 계정으로 만드세요.</p></main>`};
 const backRow=()=>{const c=cut(S.back||'');return `<div class="row">${btn('back','',c?`‘${c[2]}’ 활동으로 돌아가기`:/-0$/.test(S.back||'')?'여는 이야기로 돌아가기':'처음 화면으로',c?'':'class="go"')}${c?(()=>{const n=c[1]<c[0].a.length?c[0].id+'-'+(c[1]+1):(P[P.indexOf(c[0])+1]?.id||'')+'-0';return n==='-0'?'':btn('go',n,c[1]<c[0].a.length?`다음 활동: ${cut(n)[2]}`:`다음 프로그램: ${P[P.indexOf(c[0])+1].t}`,'class="go"')})():''}</div>`};
 const record=()=>{const any=P.filter(p=>lines(p).length||sents(p).length);return `<div class="top" style="padding-bottom:22px"><div class="wrap"><h2>내 기록</h2><p>고른 것과 적은 이유가 이 기기에 모여 있어요.</p></div></div><main class="wrap st">${backRow()}
@@ -522,10 +537,11 @@ const H={go,back(){go(S.back||'home')},openw(){L.openw=!L.openw},deltext(i){tell
  submit(){const v=S.v,o=mine(v),say=t=>{(S.sentAt=S.sentAt||{})[v]=t;const e=$('#subm');if(e&&S.v===v)e.textContent=t;save()};if(!(S.who||'').trim()){say('모둠 이름이나 번호를 먼저 써 주세요.');return}if(!o.length){say('아직 고르거나 쓴 것이 없어요.');return}const c=cut(v),d=new Date();
   if(L.sending)return;say('보내는 중이에요. 잠시 기다려 주세요.');L.sending=true;(guest()?toSheet({c:CID,act:v,who:S.who.trim(),title:`${c[0].t} ${c[1]}. ${c[2]}`,items:o.slice(0,60)}):post('submit',{c:CID,sid:L.sid,act:v,who:S.who.trim(),title:`${c[0].t} ${c[1]}. ${c[2]}`,d:o.slice(0,60).map(r=>r.map(t=>String(t).slice(0,2000).replace(/[\x1e\x1f]/g,' ')).join('\x1f')).join('\x1e')})).finally(()=>L.sending=false).then(r=>say(r.ok?`${d.getHours()}시 ${d.getMinutes()}분에 보냈어요.`:'보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'),()=>say('보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.'))},fplay(){const s=FILMS[F.id][1];if(!F.play&&F.i===s.length-1)F.i=0;F.play=!F.play;show()},fgo(i){F.i=+i;show()},fvoice(){F.voice=!F.voice;show()},teach(){S.teach=!S.teach},
  cpcode(){const m=t=>{const e=$('#cpm');if(e)e.textContent=t};clip($('#gs').textContent,()=>m('복사했어요.'),()=>m('복사가 막혀 있어요. ‘코드 보기’를 열어 직접 복사해 주세요.'))},
- cplink(){const m=t=>{const e=$('#shm');if(e)e.textContent=t};clip(linkOf(SH.id),()=>m('복사했어요.'),()=>m('복사가 막혀 있어요. 위 주소를 직접 선택해 복사해 주세요.'))},
+ cplink(){const m=t=>{const e=$('#cpl');if(e)e.textContent=t};clip(linkOf(SH.id),()=>m('복사했어요.'),()=>m('복사가 막혀 있어요. 위 주소를 직접 선택해 복사해 주세요.'))},
  unlink(){setSheet('');SH.url='';SH.msg='연결을 지웠어요. 시트에 쌓인 글은 그대로 있어요.'},
- async chk(){const u=$('#shu').value.trim(),m=u.match(/^https:\/\/script\.google\.com\/(?:a\/)?(?:macros\/)?(?:[\w.-]+\/)?s\/([\w-]{20,120})\/exec/);SH.url=u;if(!m){SH.msg='웹 앱 URL이 아니에요. script.google.com으로 시작하고 /exec로 끝나는 주소를 붙여 넣어 주세요.';return render()}
-  SH.busy=true;SH.msg='';render();let r=null;try{r=await(await fetch(execUrl(m[1]))).json()}catch(e){}SH.busy=false;if(r?.ok&&r.app==='ai-ethics-hall'){setSheet(m[1]);SH.url='';SH.msg='연결됐어요. 시트에 ‘받은 글’ 탭이 생겼는지 확인해 보세요.'}else SH.msg=r?.busy?'시트가 바빠요. 잠시 뒤 다시 눌러 주세요.':'연결하지 못했어요. ‘액세스 권한이 있는 사용자’가 ‘모든 사용자’인지, 권한을 허용했는지 확인해 주세요.';if(S.v==='sheet')render()},
+ noask(){SH.ask=''},
+ async chk(k){const u=k?execUrl(k):$('#shu').value.trim(),m=u.match(/^https:\/\/script\.google\.com\/(?:a\/)?(?:macros\/)?(?:[\w.-]+\/)?s\/([\w-]{20,120})\/exec/);if(!k)SH.url=u;if(!m){SH.msg='웹 앱 URL이 아니에요. script.google.com으로 시작하고 /exec로 끝나는 주소를 붙여 넣어 주세요.';return render()}
+  SH.busy=true;SH.msg='';render();let r=null;try{r=await(await fetch(execUrl(m[1])+'?check=1')).json()}catch(e){}SH.busy=false;if(r?.ok&&r.app==='ai-ethics-hall'){setSheet(m[1]);SH.url=SH.ask='';SH.msg='연결됐어요. 시트에 ‘받은 글’ 탭이 생겼는지 확인해 보세요.'}else SH.msg=r?.busy?'시트가 바빠요. 잠시 뒤 다시 눌러 주세요.':'연결하지 못했어요. ‘액세스 권한이 있는 사용자’가 ‘모든 사용자’인지, 권한을 허용했는지 확인해 주세요.';if(S.v==='sheet')render()},
  pick(k,i){if(S.teach){const t=S.t[k]=S.t[k]||[];t[i]=(t[i]||0)+1;for(let n=0;n<Q[k][1].length;n++)t[n]=t[n]||0}else S.p[k]===+i?delete S.p[k]:S.p[k]=+i},
  minus(k,i){const t=S.t[k];if(t?.[i])t[i]--},
  zero(){const k=new Set([...document.querySelectorAll('[data-n],[data-avg]')].map(e=>(e.dataset.n||e.dataset.avg).split('|')[0]));k.forEach(x=>delete S.t[x]);if(L.on&&k.size)tell({a:'clear',v:[...k].join(',')})},
@@ -554,6 +570,6 @@ document.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-card
 document.addEventListener('dragover',e=>{if(e.target.closest?.('[data-col]')&&sel!=null)e.preventDefault()});
 document.addEventListener('drop',e=>{const c=e.target.closest?.('[data-col]');if(c&&sel!=null){e.preventDefault();place(sel,+c.dataset.col);render()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';if(h!==S.v)go(h)});
-const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s)S={...fresh(),...s};S.s.show=null;if(T){S.teach=false;if(S.sentTo!==T){S.sentTo=T;S.sentAt={}}}S.v=location.hash.slice(1)||(d?.S?S.v:'home');render();if(location.protocol==='http:')loop()};
+const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s)S={...fresh(),...s};S.s.show=null;if(T){S.teach=false;if(S.sentTo!==T){S.sentTo=T;S.sentAt={}}}S.v=location.hash.slice(1)||(d?.S?S.v:'home');if(CON&&!T){S.teach=true;S.back='home';S.v='sheet';if(CON===SH.id)SH.msg='이미 연결된 시트예요.';else SH.ask=CON;try{history.replaceState(null,'',location.pathname+'#sheet')}catch(e){}}render();if(location.protocol==='http:')loop()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
