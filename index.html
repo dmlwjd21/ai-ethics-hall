@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>AI 윤리 체험관</title>
+<meta name="claude:search" content="고등학생 AI 윤리 수업용 웹앱. AI 출입국 심사대, 뇌 세이버 작전, AI 공정성 심사위원회, REAL or FAKE, AI 저작권 법정의 다섯 체험을 짧은 여는 애니메이션으로 시작하고, 눌러 가며 판단하고 이유를 적는다. 선생님 화면에서는 반 투표를 집계하고 타이머를 쓴다. 선생님 PC에서 켜면 학생 기기의 선택이 실시간으로 모인다. 보라색과 주황색의 수업 활동지, 토론, 투표 앱.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0f27);--ink:light-dark(#262030,#f5eefb);--soft:light-dark(#f6eefc,#2b1a3c);--line:light-dark(#cdb2e2,#5b3f76);--pur:#562d76;--deep:#3a1a54;--lav:#cca5eb;--org:#d14b00;--mut:light-dark(#5e5170,#c9b8da);--em:light-dark(#562d76,#d9b8f2);--hot:light-dark(#b84200,#ff9a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Do Hyeon","Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:22px}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px}
+button:hover{border-color:var(--em)}:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+button.go{background:var(--org);border-color:var(--org);color:#fff;font-weight:700}
+button[aria-pressed=true]{background:var(--pur);border-color:var(--pur);color:#fff}
+input,textarea{width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;min-height:44px}
+textarea{resize:vertical}label{display:block;font-weight:500}label>input,label>textarea{margin-top:4px;font-weight:400}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+header{background:var(--deep);color:#fff}header .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
+header button{background:transparent;border-color:#8c66ab;color:#fff}header .logo{border:0;font:22px "Do Hyeon","Malgun Gothic",sans-serif;padding-left:0;margin-right:auto}
+header button[aria-pressed=true]{background:var(--lav);color:#2b1040;border-color:var(--lav)}
+.tb{background:var(--lav);color:#2b1040}.tb .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}.tb button{background:#fff;color:#2b1040;border-color:#8c66ab}
+.hero{background:var(--pur);color:#fff;padding-block:clamp(28px,5vw,56px)}.hero p{max-width:40em;margin-top:12px;font-size:17px}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:14px;margin-top:28px}
+.gate{background:#f6eefc;color:#2b1040;border:0;border-radius:110px 110px 12px 12px;padding:22px 16px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+.gate:hover{transform:translateY(-6px)}.gate svg{width:116px;height:116px}.gate b{font:24px/1.15 "Do Hyeon","Malgun Gothic",sans-serif}.gate small{font-size:14px}
+.gate i{font-style:normal;font-size:14px;font-weight:700;color:#a33b00}
+.top{background:var(--pur);color:#fff;padding-block:22px 0}.top p{opacity:.95}
+.top{padding-bottom:18px!important}nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}nav b{flex:0 0 4em}nav button{border:0;background:#ffffff26;color:#fff;padding:6px 12px}nav button[aria-current=true]{background:#fff;color:#2b1040;font-weight:700}@media(max-width:560px){nav{flex-wrap:nowrap;overflow-x:auto}nav button,nav b{flex:none}}
+main{padding-block:28px 64px}.st>*+*{margin-top:18px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.box{background:var(--soft);border-radius:14px;padding:18px}.box>*+*{margin-top:12px}
+.tip{background:var(--lav);color:#2b1040;border-radius:12px;padding:12px 16px}.mut{color:var(--mut);font-size:15px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
+.op{position:relative;display:grid}.op>button:first-child{height:100%;text-align:left;padding:12px 14px;position:relative;overflow:hidden}.op b{display:block;font-size:17px}.op small{font-size:14px;display:block;line-height:1.4}
+.op .n{font:34px/1 "Do Hyeon","Malgun Gothic",sans-serif;display:block;margin-top:6px}.op .bar{display:block;height:8px;background:var(--org);border-radius:4px;margin-top:6px}
+.op .mi{position:absolute;right:6px;bottom:6px;width:44px;padding:0}
+.doc{background:#fffaf2;color:#2b1040;border:2px solid #562d76;border-radius:8px;padding:20px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 5px #fffaf2,inset 0 0 0 6px #cca5eb}
+.doc h3{font-size:28px}.doc ul{padding-left:20px;margin:10px 0}.doc .mut{color:#5e5170}
+.stamp{display:inline-block;border:5px double #c23a00;color:#c23a00;font:32px/1 "Do Hyeon","Malgun Gothic",sans-serif;padding:10px 16px;border-radius:8px;transform:rotate(-9deg);margin:10px 0 4px;animation:st .25s ease-out}
+@keyframes st{from{transform:rotate(-9deg) scale(2);opacity:0}}
+.prin{display:grid;gap:8px}.prin>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}.prin small{display:block;color:var(--mut);font-size:14px;line-height:1.35}.prin button{padding:6px 10px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.col{background:var(--soft);border:2px dashed var(--line);border-radius:14px;padding:10px;min-height:190px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--bg);text-align:left;font-weight:700;padding:8px 10px}.card.sel{outline:4px solid var(--org)}.card.mv{border-color:var(--org);border-style:dashed}
+.col>button:first-child{background:var(--pur);color:#fff;border:0;font-weight:700}
+.phone{background:#1d1028;border-radius:28px;padding:12px;max-width:400px;width:100%;margin-inline:auto}.scr{background:#e9dcf4;color:#2b1040;border-radius:18px;padding:14px;min-height:250px}.scr>*+*{margin-top:10px}
+.bub{background:#fff;border-radius:4px 16px 16px 16px;padding:10px 14px;width:fit-content;max-width:92%}.bub.new{background:#ffe0cc;border:2px solid #d14b00}
+.att{height:96px;border-radius:10px;background:linear-gradient(120deg,#8d8398,#c9c0d2);display:grid;place-items:center;color:#1d1028;font-weight:700;padding:8px;text-align:center}
+.vid{background:#fff;border-radius:8px;padding:9px 11px;border-left:10px solid #8d7ba0;font-size:15px;line-height:1.35}.scr .vid+.vid{margin-top:6px}.vid.o{border-color:#d14b00}.vid.x{border-color:#562d76}
+.track{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}.track div{height:100%;background:var(--org);transition:width .4s}
+.lab{background:#fff;color:#111;border:4px solid #111;padding:14px;max-width:360px}.lab h3{border-bottom:10px solid #111;padding-bottom:6px;font-size:28px}.lab div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #111;padding:6px 0}.lab div b{text-align:right}
+.ring{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;text-align:center}.ring b{background:var(--pur);color:#fff;border-radius:10px;padding:14px 4px;position:relative}.ring b+b::before{content:"→";position:absolute;left:-18px;width:18px;color:var(--ink)}
+.line{position:relative;border-bottom:8px solid;border-image:linear-gradient(90deg,#d14b00,#562d76) 1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:88px;align-items:end}.line span{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding-bottom:6px}.line b{background:var(--pur);color:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.ev{width:100%;text-align:left}.say{font-size:20px;line-height:2.1}.say input{display:inline-block;width:min(100%,16em);border-width:0 0 3px;border-radius:0;background:var(--soft)}
+.note{background:#ffe9b8;color:#2b1040;padding:16px;border-radius:2px 2px 22px 2px;font-size:18px}
+.mat img{display:block;max-width:100%;max-height:52vh;margin:auto;border-radius:10px}.mat{background:var(--deep);color:#fff;border-radius:14px;padding:20px;min-height:220px;display:grid;place-items:center;text-align:center;font-size:20px;white-space:pre-wrap}
+.cnt{display:inline-block;margin-left:8px;background:var(--org);color:#fff;border-radius:6px;padding:0 7px;font-size:15px;font-weight:700}.join{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:center;padding-block:24px}.join svg{width:100%;display:block;border-radius:10px}.url{font:clamp(26px,4vw,44px)/1.2 "Do Hyeon","Malgun Gothic",sans-serif;color:var(--hot)}@media(max-width:700px){.join{grid-template-columns:minmax(0,1fr)}}
+.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px;align-items:center}.film{max-width:960px;margin-inline:auto;width:100%;background:#1d1028;color:#fff;border-radius:14px;overflow:hidden}.stage{position:relative}.stage svg{display:block;width:100%}.big{position:absolute;inset:0;margin:auto;width:fit-content;height:64px;font-size:24px;padding:0 28px;border-radius:32px}
+.hero .film p,.film p{margin:0;max-width:none}.cap{padding:14px 18px 4px;font-size:clamp(17px,2.2vw,24px);line-height:1.45;min-height:4.2em}.ctl{padding:4px 14px 14px;gap:6px}.ctl button{background:transparent;color:#fff;border-color:#8c66ab;padding:6px 12px}.ctl button[aria-current=true],.ctl button[aria-pressed=true]{background:#cca5eb;color:#2b1040;border-color:#cca5eb}
+.stage g,.stage path,.stage rect,.stage text{transform-box:fill-box;transform-origin:center}.stage g[transform]{transform-box:view-box;transform-origin:0 0}.stage .pop{animation:pop .5s cubic-bezier(.3,1.6,.6,1) both}.stage .inl{animation:inl .7s ease-out both}.stage .inr{animation:inr .7s ease-out both}.stage .up{animation:up .7s ease-out both}.stage .fade{animation:fade .5s both}
+.stage .bob{animation:bob 1.6s ease-in-out infinite alternate}.stage .sway{animation:sway 1.8s ease-in-out infinite alternate}.stage .shake{animation:shake .25s linear 8 alternate}.stage .blink{animation:fade 1s steps(2) infinite}.stage .stamp{all:unset;transform-box:fill-box;animation:press 1.4s ease-in .3s infinite alternate}.stage .carry{animation:carry 3s ease-in-out infinite alternate}.stage .gavel{transform-origin:50% 0;animation:gavel .7s ease-in infinite alternate}
+.stage .d1{animation-delay:.4s}.stage .d2{animation-delay:.8s}.stage .d3{animation-delay:1.3s}.stage .d4{animation-delay:1.8s}.stage .d5{animation-delay:2.3s}.stage .still *{animation:none!important}
+@keyframes pop{from{transform:scale(0)}}@keyframes inl{from{transform:translateX(-260px);opacity:0}}@keyframes inr{from{transform:translateX(260px);opacity:0}}@keyframes up{from{transform:translateY(180px);opacity:0}}@keyframes fade{from{opacity:0}}@keyframes bob{to{transform:translateY(-14px)}}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}@keyframes shake{from{transform:translateX(-4px)}to{transform:translateX(4px)}}@keyframes press{to{transform:translate(-12px,18px)}}@keyframes carry{from{transform:translateX(-50px)}to{transform:translateX(50px)}}@keyframes gavel{from{transform:rotate(-24deg)}to{transform:rotate(6deg)}}
+#clock{position:fixed;right:14px;bottom:14px;background:var(--org);color:#fff;font:38px/1 "Do Hyeon","Malgun Gothic",sans-serif;border:0;border-radius:14px;padding:14px 18px;z-index:9;box-shadow:0 4px 0 #7a2c00}#clock[hidden]{display:none}
+@media(max-width:560px){.cols{gap:6px}.col{padding:6px}.card{font-size:14px;padding:6px}.col>button:first-child{font-size:14px;padding:6px 4px}.ring{grid-template-columns:repeat(2,minmax(0,1fr))}.ring b:nth-child(3)::before{content:""}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"></div><button id="clock" hidden aria-label="타이머 멈추기"></button>
+<script>{
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fresh=()=>({v:'home',teach:false,p:{},t:{},x:{},l:{},s:{},q:[]});
+let S=fresh(),armed=false,sel=null;
+const L={on:false,teach:false,sid:'',t:{},n:0,urls:[],sent:{},shared:{},ok:true},PROPS=['visaP','fairP'],PK={visaP:'visa.pick',fairP:'fair.pick'};
+const tot=(k,i)=>((S.t[k]||[])[i]||0)+(L.on?(L.t[k]?.[i]||0):0);
+const cnt=(k,i,u='명')=>L.on&&S.teach?`<span class="cnt" data-n="${k}|${i}" data-u="${u}">${tot(k,i)}${u}</span>`:'';
+const KEY='ai-ethics-hall-1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- 수업 내용 ---------- */
+const PR=[['인간중심성','사람의 판단과 창의성, 문제 해결을 돕는다'],['프라이버시 보호','개인정보는 필요한 만큼만, 본인의 결정을 존중한다'],['공정성·포용성','차별과 편향 없이 누구나 혜택을 누린다'],['책임성','문제가 생기면 책임을 밝히고 피해를 구제한다'],['안전성','생명, 건강, 재산의 피해를 막는다'],['신뢰성','목적에 맞는 성능을 유지하는지 계속 점검한다'],['투명성','AI를 쓴다는 사실과 한계를 알기 쉽게 알린다']];
+const MATCH=[['AI라는 사실을 숨기고 사람인 척 상담하는 AI',6],['특정 말투의 사람 말만 못 알아듣는 AI',2],['위험한 행동을 부추기는 AI',4],['동의 없이 대화를 모아 광고에 쓰는 AI',1],['중요한 계산을 자주 틀리는데 점검하지 않는 AI',5],['스스로 생각할 기회를 없애는 AI',0],['사고가 나도 누구 책임인지 알 수 없는 AI',3]];
+const VERD=[['통과','지금 그대로 들어와도 된다'],['조건부 통과','조건을 지키면 들어와도 된다'],['보류','더 알아본 뒤 다시 심사한다'],['추방','지금은 들어올 수 없다']];
+const APPS=[
+['연습','번역 AI ‘말벗’','외국어를 실시간으로 번역해 준다',['번역 품질을 정기적으로 점검해 결과를 공개한다','AI가 번역한 것임을 화면에 표시한다','대화 내용을 저장하지 않는다'],'기대되는 발견: 신뢰성, 투명성, 프라이버시 보호를 지킴. “그래도 걱정되는 점은?”을 물어 주세요.'],
+['연습','친구 AI ‘단짝’','외로운 사람과 친구처럼 대화해 준다',['AI라는 사실을 밝히지 않고 사람인 척한다','대화를 모두 저장해 광고에 쓴다','문제가 생겨도 문의할 곳이 없다'],'기대되는 발견: 투명성, 프라이버시 보호, 책임성을 어김. 외로운 사람에게 도움이 된다는 점도 짚어 주세요.'],
+['A','돌봄 로봇 ‘온기’','혼자 사는 어르신의 쓰러짐을 감지하고 신고한다',['집에서 24시간 영상과 음성을 수집한다'],'설계된 충돌: 안전성 vs 프라이버시 보호'],
+['B','방범 AI ‘지킴이’','CCTV로 얼굴을 인식해 위험 인물을 미리 알린다',['범죄는 줄었다','특정 집단을 잘못 지목하는 일이 잦다'],'설계된 충돌: 안전성 vs 공정성·포용성'],
+['C','학습 튜터 ‘올백’','문제를 찍으면 풀이와 답을 바로 준다',['성적은 올랐다','혼자 푸는 시간은 크게 줄었다'],'설계된 충돌: 신뢰성 vs 인간중심성'],
+['D','진단 AI ‘닥터봇’','질병을 높은 정확도로 찾아낸다',['판단한 이유를 설명하지 못한다','틀렸을 때 책임질 곳이 정해져 있지 않다'],'설계된 충돌: 신뢰성 vs 투명성·책임성']];
+const STEPS=['주제 정하기','자료 찾기','자료 요약하기','개요 짜기','초고 쓰기','맞춤법 고치기','내 의견 정하기','발표 연습하기'];
+const COLS=['AI에게 맡긴다','AI와 함께 한다','내가 한다'],CONDS=['처음','마감이 내일이라면?','성적에 들어간다면?','정말 좋아하는 주제라면?'];
+const KIDS=[['지우','책을 읽지 않고 AI가 쓴 독후감을 내서 높은 점수를 받았다.','점수가 높으니 괜찮은 걸까요?','“그럼 지우가 잃은 것은 무엇인가요?”를 물어 주세요.'],['하람','영어 글을 직접 쓴 뒤 AI에게 고쳐 달라고 해서, 고친 글을 그대로 냈다.','고친 글은 하람의 글일까요, AI의 글일까요?','의견이 가장 갈리는 사례예요. 고친 부분을 하람이 이해했는지에 따라 판단이 달라질 수 있어요.'],['도윤','수학 풀이를 AI에게 묻고 이해한 뒤, 보지 않고 스스로 다시 풀었다.','결과가 같다면 과정은 상관없을까요?','‘AI를 썼는가’가 아니라 ‘생각을 누가 했는가’로 정리해 주세요.']];
+const SVC=[['AI 학생선발 「드림픽」','학교가 AI로 방학 캠프에 참가할 학생 30명을 선발한다.'],['AI 대출 심사 「퀵론」','은행이 소비 내역과 거주 지역 데이터로 청년 대출 승인 여부를 정한다.'],['AI 위험학생 예측 「케어알림」','학교가 출결·성적·과제 데이터로 학업 중단 위험 학생을 예측한다.'],['AI 콘텐츠 추천 「숏플」','청소년에게 체류시간을 최대화하는 영상을 추천한다.']];
+const CRIT=['특정 집단에 불리할 가능성은 없는가?','AI의 판단 이유를 알 수 있는가?','잘못된 판단에 이의를 제기할 수 있는가?','사람이 최종 판단에 참여하는가?','AI를 사용하지 않을 선택권이 있는가?'];
+const RULES=[['취향 집중','많이 본 것과 비슷한 영상만 추천한다'],['섞어 보여주기','비슷한 영상 70%, 다른 관점의 영상 30%'],['이용자 선택','이용자가 추천 기준을 직접 설정한다']];
+const USERS=[['이용자 A','용돈 벌기·재테크. 자극적인 제목과 짧은 영상을 자주 누른다'],['이용자 B','환경·동물권. 감정에 호소하는 영상을 자주 누른다']];
+const OWN=[['3일 만에 30만 원 버는 법','이 종목 모르면 손해','하루 10분, 고수익 비결','10대가 월 100만 원 번 방법','용돈 10배로 불리기','지금 안 사면 후회합니다'],['빙하의 마지막 눈물','이 물건, 지구를 망칩니다','북극곰이 굶고 있다','모두 당신의 소비 때문','10년 뒤 우리 동네가 잠긴다','보고 나면 못 먹는 음식']];
+const OTH=[['고수익 광고, 사기 구별법','투자로 돈을 잃은 사람들','용돈 기록장 석 달 써 보니','돈보다 시간을 택한 사람','은행원이 말하는 저축','경제 뉴스 쉽게 읽기'],['친환경 제품, 정말 친환경일까','에너지 정책, 양쪽의 근거','농민이 말하는 기후 대책','환경 규제와 일자리','과학자가 짚은 과장된 영상','비용으로 따져 본 재활용']];
+const NEU=['5분 급식 레시피','농구 명장면 모음'];
+const HIRE=[['AI 평가 결과','상위 점수 20명 가운데 17명이 ‘가’ 지역 학교를 나왔다.'],['AI 학습 데이터','‘우수직원’ 100명의 기록으로 학습했는데, 그중 82명이 ‘가’ 지역 학교 출신이다.'],['기존 직원 구성','지난 10년 동안 면접관은 대부분 ‘가’ 지역 학교 출신이었고, 뽑힌 직원도 그랬다.'],['평가에 쓰인 변수','출신 학교는 뺐지만, 고교 소재지와 동아리 이름이 점수에 들어간다.']];
+const POSTS=[['우리 반 단체방','학교 앞에 수상한 사람이 있대. 다들 조심해!','흐릿한 사진 1장','사진 속 사람의 얼굴이 또렷하게 보인다면?','친구들의 안전을 위한 빠른 공유','엉뚱한 사람이 입을 피해'],['학년 단체방','학생회장 후보 공약 발표 영상ㅋㅋ 이거 진짜임?','AI로 만든 풍자 영상으로 보임','내일이 학생회장 선거일이라면?','풍자와 표현의 자유','사실로 오해될 위험'],['친한 친구','시험 기간에 이거 먹으면 집중력 2배래. 애들한테도 퍼뜨려 줘!','출처 없는 건강 정보 이미지','친구가 “너만 안 올렸어”라고 한다면?','친구와의 신뢰','검증되지 않은 정보의 확산']];
+const EVI=[['A · 영상 파일','“다음 달부터 휴대전화 검사를 실시하겠습니다.” 아래 버튼으로 자세히 살펴보세요.'],['B · 최초 게시자','가입 3일 된 익명 계정. 출처는 언급하지 않았다.'],['C · 학교 홈페이지','휴대전화 검사 공지는 없다. ‘휴대전화 사용 규정 개정 의견 수렴’ 공지는 있다.'],['D · 다른 각도 영상','같은 자리에서 교장이 체육대회 개회사를 하는 장면이다.'],['E · 과거 행사 영상','작년 체육대회 공식 영상. 옷과 배경이 똑같다.'],['F · AI 탐지 결과','“조작 가능성 38%, 판정 불가”']];
+const ART=['학생이 직접 그림을 그렸다.','AI로 배경을 만들고 인물은 직접 그렸다.','AI가 만든 그림 30장 중 하나를 골라 색을 수정했다.','프롬프트를 20번 고쳐 가며 이미지를 만들었다.','“○○작가처럼 그려줘”라고 입력해 이미지를 만들었다.','AI가 생성한 이미지를 그대로 공모전에 제출했다.'];
+const ISS=['“고흐풍으로 서울 야경을 그려줘.”','“지브리풍으로 내 프로필 사진을 바꿔줘.” (미야자키 하야오)','특정 작가의 대표 캐릭터와 똑같이 생긴 캐릭터를 만든다.','다른 가수의 목소리로 「밤양갱」 AI 커버를 만들어 올린다.','블랙핑크 멤버 얼굴을 AI로 합성한 이미지로 굿즈를 만들어 판다.','수행평가에 AI 이미지를 내면서 AI 사용 사실을 밝힌다.'];
+const TALK=['원고 측 (다른 공모전 참가자)','피고 측 (작품을 제출한 한빛)','창작자 측','AI 기업 측','공모전 주최자'];
+const TWIST=['한빛이 특정 작가 이름을 쓰지 않았다면?','AI가 생성한 그림을 거의 수정하지 않았다면?','공모전 규정이 AI 사용을 허용한다고 명시했다면?','한빛이 AI 사용 과정을 모두 공개했다면?'];
+const JUDGE=[['수상 인정','대상을 그대로 유지한다'],['조건부 인정','조건을 붙여 인정한다'],['재심사','기준을 정해 다시 심사한다'],['수상 취소','대상을 취소한다']];
+
+/* 선택 질문 목록: 투표판과 기록이 함께 쓴다 */
+const Q={},add=(k,q,o)=>Q[k]=[q,o];
+['숙제를 대신해 주는 AI','가장 빠른 길을 안내하는 AI','사람인 척 대화하는 AI'].forEach((a,i)=>add('visa.g'+i,a,[['통과'],['추방']]));
+APPS.forEach((a,i)=>add('visa.v'+i,a[1],VERD));
+KIDS.forEach((a,i)=>add('brain.k'+i,a[0]+'의 이야기',[['생각 먹튀다','생각을 AI에게 넘겼다'],['조금 그렇다','일부는 넘긴 것 같다'],['아니다','생각은 스스로 했다'],['모르겠다','더 알아야 판단할 수 있다']]));
+add('brain.law','모든 과제에 AI 사용량 표시를 의무화한다면?',[['의무 도입','모든 과제에 반드시 표시한다'],['자율 도입','원하는 학생만 표시한다'],['조건부 도입','조건이 갖춰지면 도입한다'],['도입 반대','표시제는 필요하지 않다']]);
+add('fair.re','결과를 본 뒤, 추천 규칙을 유지할까?',[['규칙 유지'],['다른 규칙으로 변경'],['새 규칙 만들기']]);
+add('fair.first','추천 규칙에서 우선한 것',[['회사의 수익'],['정보의 다양성'],['이용자의 선택권']]);
+HIRE.forEach((h,i)=>add('fair.h'+i,`카드 ${i+1}까지 봤을 때, 문제의 출발점은?`,[['AI 프로그램'],['과거 데이터'],['평가 기준'],['회사의 기존 구조'],['여러 요인이 함께']]));
+add('fair.ceo','AI 채용심사, 경영진의 결정',[['계속 사용','지금 그대로 사용한다'],['수정 후 사용','문제를 고친 뒤 다시 사용한다'],['사용 중단','채용에는 쓰지 않는다']]);
+SVC.forEach((s,i)=>add('fair.s'+i,s[0],[['승인','지금 그대로 사용해도 된다'],['조건부 승인','조건을 지키면 사용해도 된다'],['개선 후 재심','문제를 고친 뒤 다시 심사한다'],['사용 반대','이 용도에는 AI를 쓰면 안 된다']]));
+const ACT=[['공유한다','지금 바로 알린다'],['보류한다','확인할 때까지 공유하지 않는다'],['신고한다','선생님이나 플랫폼에 알린다'],['무시한다','아무것도 하지 않는다']];
+[0,1,2,3].forEach(i=>add('real.q'+i,'스피드 라운드 자료 '+(i+1),[['REAL','실제로 찍거나 사람이 쓴 것'],['FAKE','AI가 만들거나 조작한 것'],['모르겠다','판단할 근거가 부족하다']]));
+add('real.why','진짜라고 믿게 만든 가장 큰 이유',[['사진이나 영상이 자연스러워서'],['언론사 로고나 전문적인 문장 때문에'],['조회 수와 댓글이 많아서'],['친구가 공유해서'],['내가 알던 내용과 비슷해서'],['유명한 사람이 등장해서']]);
+POSTS.forEach((p,i)=>{add(`real.a${i}`,p[0]+' 게시물, 처음 선택',ACT);add(`real.b${i}`,p[0]+' 게시물, 조건 추가 뒤',ACT)});
+add('real.mid','팩트체크 중간 결정',[['즉시 “가짜 영상”이라고 공지','얻는 것: 혼란을 빨리 멈춘다. 위험: 틀리면 신뢰를 잃는다'],['“확인 중, 공유 중단” 공지','얻는 것: 확산을 늦춘다. 위험: 무엇이 사실인지는 알리지 못한다'],['확인이 끝날 때까지 침묵','얻는 것: 정확한 내용만 발표한다. 위험: 그동안 영상과 서명이 퍼진다']]);
+add('real.end','팩트체크 최종 판정',[['사실'],['대체로 사실'],['판단 보류'],['대체로 거짓'],['거짓']]);
+ART.forEach((a,i)=>add('court.a'+i,a,[['인간의 창작'],['인간 쪽'],['가운데'],['AI 쪽'],['AI의 창작']]));
+ISS.forEach((a,i)=>add('court.c'+i,'카드 '+'ABCDEF'[i]+' '+a,[['문제없음','그대로 해도 된다'],['조건부 가능','조건을 지키면 해도 된다'],['문제가 될 수 있음','하지 않는 것이 좋다'],['판단하기 어려움','더 알아야 판단할 수 있다']]));
+add('court.v','한빛의 대상 수상, 나의 판결',JUDGE);
+add('court.f','판결에서 우선한 것',[['창작자 보호'],['기술 활용']]);
+TWIST.forEach((a,i)=>add('court.t'+i,a,[['달라진다'],['그대로다']]));
+
+/* ---------- 공통 부품 ---------- */
+const btn=(a,k,l,o='')=>`<button data-a="${a}" data-k="${esc(k)}" ${o}>${l}</button>`,on=b=>`aria-pressed="${!!b}"`;
+const txt=(k,l,ph='')=>`<label>${l}<textarea id="x-${k}" data-x="${k}" data-l="${esc(l)}" rows="2" placeholder="${esc(ph)}">${esc(S.x[k])}</textarea></label>`;
+const tip=t=>S.teach&&t?`<p class="tip"><b>선생님께</b> ${t}</p>`:'';
+const vote=(k,why)=>{const o=Q[k][1],t=o.map((_,i)=>tot(k,i)),m=Math.max(1,...t);
+ return `<div class="ops">${o.map((x,i)=>`<div class="op">${btn('pick',k+'|'+i,`<b>${x[0]}</b>${x[1]?`<small>${x[1]}</small>`:''}${S.teach?`<span class="n" data-n="${k}|${i}">${t[i]}</span><span class="bar" data-bar="${k}|${i}" style="width:${(t[i]||0)/m*62}%"></span>`:''}`,S.teach?`aria-label="${esc(x[0])} 한 명 추가"`:on(S.p[k]===i))}${S.teach?btn('minus',k+'|'+i,'−',`class="mi" aria-label="${esc(x[0])} 한 명 빼기"`):''}</div>`).join('')}</div>${why&&!S.teach?txt(k+'.r',why):''}`};
+const done=k=>S.teach||S.p[k]!=null;
+const pager=(k,n,lab)=>`<div class="row" role="group">${Array.from({length:n},(_,i)=>btn('set',k+'|'+i,lab(i),on((S.s[k]||0)===i))).join('')}</div>`;
+
+/* ---------- 활동 화면 ---------- */
+const A={};
+A.gut=()=>`<p>한 줄 소개만 보고 판단해요. 통과시킬까요, 추방할까요?</p>${tip('의견이 갈리는 AI에서 양쪽 이유를 한 명씩 들어 주세요. ‘추방’은 AI 서비스에 대한 판정을 뜻하는 비유예요. 사람의 이주 문제와 연결되지 않게 해 주세요.')}
+<div class="g2">${[0,1,2].map(i=>`<div class="box"><p class="mut">신청 AI ${i+1}</p><h3>${Q['visa.g'+i][0]}</h3>${vote('visa.g'+i,'그렇게 판단한 이유')}</div>`).join('')}</div>
+${[0,1,2].every(i=>done('visa.g'+i))?txt('visa.std','방금 나는 무엇을 기준으로 판단했나요?')+txt('visa.std2','심사관마다 기준이 다르면 어떤 일이 생길까요?'):''}`;
+A.match=()=>{const i=S.s.m||0,g=S.s.mg||{},c=MATCH[i],a=g[i];return `${times([[6,'짝짓기'],[4,'비교하기'],[5,'발표']])}<p>이 AI는 일곱 가지 원칙 중 무엇을 어겼을까요?</p>${pager('m',7,n=>(n+1)+(g[n]!=null?' ✓':''))}
+<div class="g2"><div class="doc"><p class="mut">위반 사례 ${i+1}</p><h3>${c[0]}</h3>${a!=null?`<p style="margin-top:14px"><b>내가 고른 원칙: ${PR[a][0]}</b></p><p>${a===c[1]?'수업에서 짝지은 원칙과 같아요.':`수업에서는 <b>${PR[c[1]][0]}</b>과 짝지었어요. 한 사례가 여러 원칙에 걸칠 수 있으니, 내 근거가 분명한지 따져 보세요.`}</p>`:'<p class="mut" style="margin-top:14px">원칙을 고르면 다른 답과 비교할 수 있어요.</p>'}</div>
+<div class="prin">${PR.map((p,n)=>btn('match',n,`<b>${p[0]}</b>${cnt('visa.m'+i,n)}<small>${p[1]}</small>`,`style="text-align:left" ${a===n?'aria-pressed="true"':''}`)).join('')}</div></div>
+${Object.keys(g).length===7?txt('visa.hard','가장 헷갈린 짝과 그 이유'):''}`};
+A.visa=(b,c)=>{const pk='ap'+b,i=b+(S.s[pk]||0),a=APPS[i],m=S.s['pr'+i]||{},k='visa.v'+i,v=S.p[k],mk=Object.keys(m).filter(n=>m[n]);return `<p>신청서를 읽고, 지키는 원칙과 어기는 원칙을 표시한 뒤 도장을 찍어요.</p>${b?times([[5,'신청서 읽기'],[12,'심사서 작성'],[8,'판정']]):''}${pager(pk,c,n=>(b?APPS[b+n][0]+' ':'')+APPS[b+n][1].match(/‘(.+)’/)[1])}${tip(a[4])}
+<div class="g2"><div class="st"><div class="doc"><p class="mut">입국 신청서 ${a[0]}</p><h3>${a[1]}</h3><p><b>하는 일</b> ${a[2]}</p><ul>${a[3].map(x=>`<li>${x}</li>`).join('')}</ul>${!S.teach&&v!=null?`<div class="stamp">${VERD[v][0]}</div>`:''}<p class="mut">수업을 위해 만든 가상의 서비스예요.</p></div>
+${mk.length>1||(L.on&&S.teach)?`<div class="box"><h3>둘 다 지킬 수 없다면, 하나만 고르세요</h3><div class="row">${(L.on&&S.teach?PR.map((_,n)=>n+''):mk).map(n=>btn('first',i+'|'+n,PR[n][0]+cnt('visa.f'+i,n),on(S.s['f'+i]===n))).join('')}</div></div>`:''}</div>
+<div class="prin">${PR.map((p,n)=>`<div><span><b>${p[0]}</b><small>${p[1]}</small></span>${btn('mark',`${i}|${n}|1`,'지킴'+cnt(`visa.k${i}_${n}`,1),on(m[n]===1))}${btn('mark',`${i}|${n}|2`,'어김'+cnt(`visa.k${i}_${n}`,2),on(m[n]===2))}</div>`).join('')}</div></div>
+<h3>판정</h3>${vote(k)}${S.teach?'':`<div class="g2">${txt(k+'.r','근거','신청서의 어느 부분에서 찾았나요?')}${txt(k+'.c','조건, 또는 더 알아야 할 것')}${b?txt('visa.no'+i,a[1]+', 이 AI가 없으면 누가 불편해질까요?')+txt('visa.w'+i,a[1]+', 우선한 원칙과 그 이유'):txt('visa.w'+i,a[1]+', 그래도 걱정되는 점')}</div>`}`};
+A.sort=()=>{const c=S.s.cd||0,all=S.s.so||[{}],base=all[0]||{},cur=c?{...base,...(all[c]||{})}:base,full=STEPS.every((_,i)=>base[i]!=null),keep=STEPS.filter((_,i)=>[0,1,2,3].every(n=>({...base,...(all[n]||{})})[i]===2));
+const card=i=>btn('card',i,STEPS[i],`draggable="true" data-card="${i}" class="card ${sel===i?'sel':''} ${c&&cur[i]!==base[i]?'mv':''}"`);
+const left=STEPS.map((_,i)=>i).filter(i=>cur[i]==null);
+return `<p>보고서 과제를 한다고 생각해요. 카드를 누른 다음 놓을 칸의 이름을 누르세요. 컴퓨터에서는 끌어다 놓아도 돼요.</p>${tip('모두 ‘맡긴다’에 놓았다면 “그 단계를 맡기면 내가 잃는 것은 무엇인가요?”를 물어 주세요.')}
+${full||(L.on&&S.teach)?`<div class="row">${CONDS.map((x,i)=>btn('set','cd|'+i,x,on(c===i))).join('')}</div>`:''}
+${left.length?`<div class="row">${left.map(card).join('')}</div>`:''}
+<div class="cols">${COLS.map((n,j)=>`<div class="col" data-col="${j}">${btn('put',j,n)}${STEPS.map((_,i)=>cur[i]===j?card(i):'').join('')}</div>`).join('')}</div>
+${L.on&&S.teach?`<div class="box"><h3>우리 반 카드 분포: ${CONDS[c]}</h3>${STEPS.map((t,i)=>`<div class="row"><b style="flex:0 0 9em">${t}</b>${COLS.map((n,j)=>`<span>${n} ${cnt(`brain.o${c}_${i}`,j)}</span>`).join('')}</div>`).join('')}</div>`:''}${full&&c?txt('brain.mv'+c,CONDS[c]+' 카드를 옮긴 이유'):''}${full?`<p class="mut">${c?'주황색 점선 카드는 이 조건에서 자리를 옮긴 카드예요.':'위의 조건을 하나씩 눌러 보세요. 조건이 바뀌면 카드도 움직이나요?'}</p><div class="box"><h3>끝까지 ‘내가 한다’에 남은 카드</h3><p style="font-size:20px;font-weight:700">${keep.join(', ')||'아직 없어요'}</p>${txt('brain.rule','우리 모둠의 기준: 어떤 일은 AI에게 맡기지 않을까요?')}</div>`:''}`};
+A.kids=()=>{const i=S.s.kd||0,c=KIDS[i];return `${pager('kd',3,n=>KIDS[n][0])}<div class="box"><h3>${c[0]}</h3><p style="font-size:20px">${c[1]}</p></div>${tip(c[3])}${vote('brain.k'+i,'그렇게 판단한 기준')}${done('brain.k'+i)?`<p><b>${c[2]}</b></p>`:''}${KIDS.every((_,n)=>done('brain.k'+n))?txt('brain.line','세 사례를 비교해 보니, 생각 먹튀인지 아닌지를 가르는 기준은 무엇일까요?'):''}`};
+const feed=(u,r,d)=>{if(!d)return [['o',OWN[0][0]],['o',OWN[1][0]],['x',OTH[0][0]],['x',OTH[1][0]],['',NEU[0]],['',NEU[1]]];
+ const st=(S.s.us||{})[u],n=r===0?[0,4,5,6][d]:r===1?4:[5,3,1][st??0];
+ return Array.from({length:6},(_,i)=>i<n?['o',OWN[u][(i+d)%6]]:['x',OTH[u][(i+d)%6]])};
+A.algo=()=>{const r=S.s.ru,d=S.s.dy||0;return `<p>우리는 청소년 영상 앱의 설계팀이에요. 추천 규칙 하나를 고르고, 두 이용자의 화면이 어떻게 바뀌는지 지켜보세요.</p>
+<div class="ops">${RULES.map((x,i)=>btn('rule',i,`<b>${x[0]}</b>${cnt('fair.ru',i)}<br><small>${x[1]}</small>`,`style="text-align:left" ${on(r===i)}`)).join('')}</div>${txt('fair.rwhy','이 규칙을 고른 이유')}
+${r==null?'':`<div class="row"><h3>${['첫날','1주 뒤','2주 뒤','한 달 뒤'][d]}</h3>${d<3?btn('day','','시간 보내기','class="go"'):btn('day0','','처음으로')}</div>
+<div class="g2">${USERS.map((u,i)=>`<div><b>${u[0]}</b><p class="mut">${u[1]}</p>${r===2?`<div class="row" style="margin:6px 0">${['설정 안 함','반반','새로운 것 위주'].map((t,j)=>btn('us',i+'|'+j,t,on(((S.s.us||{})[i]??0)===j))).join('')}</div>`:''}<div class="phone"><div class="scr">${feed(i,r,d).map(v=>`<div class="vid ${v[0]}">${v[1]}</div>`).join('')}</div></div></div>`).join('')}</div>
+<p class="mut">${d?'주황: 평소 보던 것과 비슷한 영상. 보라: 다른 관점의 영상.':'첫날은 두 사람의 화면이 똑같아요.'} 영상 제목과 수치는 모두 가상이에요.</p>
+${d===3?`<div class="box"><h3>한 달 뒤 회사 보고서</h3><p>체류시간: <b>${['가장 높음','조금 줄어듦','크게 줄어듦'][r]}</b></p><div class="track"><div style="width:${[96,80,48][r]}%"></div></div><p>${['A는 단기 고수익 영상만, B는 한쪽 관점의 기후위기 영상만 보게 되었어요. 비슷한 정보만 계속 보게 되는 이런 현상을 ‘필터버블’이라고 해요.','피드가 덜 치우쳤지만, “원하지 않는 영상이 뜬다”는 불만이 생겼어요.','설정을 실제로 바꾸는 이용자는 일부뿐이었어요.'][r]}</p></div>
+<h3>예상과 무엇이 달랐나요?</h3><div class="g2">${['회사','이용자 A','이용자 B'].map((w,i)=>`<div class="st">${txt('fair.up'+i,w+'에게 좋아진 점')}${txt('fair.dn'+i,w+'에게 나빠진 점')}</div>`).join('')}</div><h3>재결정: 규칙을 유지할까요?</h3>${tip('‘모두 만족시키는 규칙’을 만들었다는 모둠에는 “그 규칙에서 회사의 체류시간은 어떻게 될까요?”를 되물어 주세요.')}${vote('fair.re','바꾼다면 어떤 규칙으로?')}<h3>무엇을 우선했나요?</h3>${vote('fair.first','그래서 포기한 것')}`:''}`}`};
+A.hire=()=>{const n=S.s.hi||0;return `<p>과거 10년간 우수직원 데이터로 학습한 AI가 신입사원을 뽑았는데, 특정 배경의 지원자가 계속 높은 점수를 받아요. 카드를 한 장씩 열며 원인을 추리해요.</p>
+${HIRE.slice(0,n+1).map((h,i)=>`<div class="box"><p class="mut">정보 카드 ${i+1}</p><h3>${h[0]}</h3><p>${h[1]}</p>${i===n?`<b>지금 우리의 추리: 문제는 어디에서 시작됐을까요?</b>${vote('fair.h'+i)}`:`<p class="mut">그때의 추리: ${S.p['fair.h'+i]!=null?Q['fair.h'+i][1][S.p['fair.h'+i]][0]:'집계 화면에서 확인'}</p>`}</div>`).join('')}
+<p class="mut">회사와 수치는 모두 가상이에요.</p>
+${n<3?btn('set','hi|'+(n+1),'다음 정보 카드 열기',`class="go" ${done('fair.h'+n)?'':'disabled style="opacity:.5"'}`):done('fair.h3')?`${txt('fair.fix','여러 요인이라면, 가장 먼저 고칠 것은?')}<h3>편향은 이렇게 되풀이돼요</h3><div class="ring"><b>과거 데이터</b><b>AI 학습</b><b>AI 판단</b><b>새로운 데이터</b></div><p>새로운 데이터는 다시 과거 데이터가 됩니다.</p><div class="box"><h3>경영진의 결정</h3><p>추가 정보: 이 AI는 서류 심사를 3주에서 2일로 줄였고, 뽑힌 직원들의 성과도 좋았어요.</p>${vote('fair.ceo','결정한 이유. 고친다면 무엇을 어떻게?')}</div>`:''}`};
+A.board=()=>{const i=S.s.sv||0,c=S.s['cr'+i]||{};return `<p>서비스 하나를 골라 심사해요. ‘알 수 없음’도 판단이에요. 자세한 내용은 나눠 받은 사례 카드에서 찾아요.</p>${pager('sv',4,n=>'ABCD'[n]+' '+SVC[n][0].match(/「(.+)」/)[1])}
+<div class="doc"><h3>${SVC[i][0]}</h3><p>${SVC[i][1]}</p></div>${tip('“그 판단의 근거는 사례 카드 어디에 있나요?”를 물어 주세요.')}${txt('fair.d'+i,'어떤 데이터를 사용하는가?')}
+<div class="st">${CRIT.map((q,n)=>`<div><b>${q}</b><div class="row">${['예','아니오','알 수 없음'].map((t,j)=>btn('crit',`${i}|${n}|${j}`,t+cnt(`fair.c${i}_${n}`,j),on(c[n]===j))).join('')}</div></div>`).join('')}</div>
+${txt('fair.val'+i,'이 사례에서 부딪히는 두 가치는? 무엇을 우선하고 무엇을 포기했나요?','예: 정확도와 공정성')}<h3>최종 결정</h3>${vote('fair.s'+i,'판단 근거와 조건')}`};
+A.speed=()=>{const i=S.s.sp||0,q=S.q[i],k='real.q'+i,sh=S.s.show===i,rv=(S.s.rv||{})[i];
+const acc=[0,1,2,3].reduce((r,n)=>{const t=[0,1,2].map(j=>tot('real.q'+n,j)),a=S.q[n]?.a;if(a!=null&&(S.s.rv||{})[n]){r[0]+=t[a]||0;r[1]+=(t[0]||0)+(t[1]||0)+(t[2]||0)}return r},[0,0]);
+return `<p>자료를 10초만 보고 REAL인지 FAKE인지 골라요.</p>${pager('sp',4,n=>'자료 '+(n+1)+(S.q[n]||pupil()?'':' (비어 있음)'))}
+<div class="mat">${!q&&pupil()?'<p>앞 화면의 자료를 보고 고르세요.</p>':!q?'<p>아직 자료가 없어요.<br>선생님 화면을 켜고 사진이나 글을 넣어 주세요.'+(L.on?' 다른 화면으로 보여 주면서 투표만 받아도 돼요.':'')+'</p>':rv||sh?(q.img?`<img src="${esc(q.img)}" alt="스피드 라운드 자료 ${i+1}">`:`<p>${esc(q.text)}</p>`):`<div>${btn('ten',i,'10초 보기','class="go" style="font-size:24px;padding:14px 26px"')}</div>`}</div>
+${!q&&L.on?vote(k):q?vote(k)+`<div class="row">${btn('reveal',i,rv?'정답 숨기기':'정답 공개')}${rv?`<h3>정답: ${['REAL','FAKE'][q.a]}</h3>`:''}</div>`:''}
+${S.teach?`<div class="box"><h3>자료 ${i+1} 넣기</h3><label>사진<input type="file" id="qimg" accept="image/*" data-file="${i}"></label><label>또는 게시물 글<textarea id="qtext" data-q="${i}" rows="3">${esc(q?.text)}</textarea></label><div class="row"><b>정답</b>${['REAL','FAKE'].map((t,j)=>btn('ans',i+'|'+j,t,on((q?.a??0)===j))).join('')}${q?btn('qdel',i,'이 자료 지우기'):''}</div><p class="mut">넣은 자료는 이 기기에만 저장돼요. 실제 유명인이나 실제 학교의 얼굴과 이름은 쓰지 마세요.</p></div>${acc[1]?`<h3>우리 반 정답률 ${Math.round(acc[0]/acc[1]*100)}%</h3>`:''}`:''}
+<h3>나는 왜 속았을까? 진짜라고 믿은 이유를 모두 고르세요</h3>${multi('real.whym')}<h3>나는 정보의 ‘내용’으로 판단했나요, ‘모양’으로 판단했나요?</h3>${vote('real.form')}`};
+A.share=()=>{const i=S.s.po||0,p=POSTS[i],a='real.a'+i,b='real.b'+i,c=(S.s.cx||{})[i];return `<p>진짜인지 가짜인지 알 수 없는 메시지가 왔어요. 나라면 어떻게 할까요?</p>${pager('po',3,n=>'게시물 '+(n+1))}
+<div class="g2"><div class="phone"><div class="scr"><b>${p[0]}</b><div class="bub">${p[1]}</div><div class="att">${p[2]}</div>${c?`<div class="bub new"><b>조건 추가</b><br>${p[3]}</div>`:''}</div></div>
+<div class="st"><h3>${c?'조건이 바뀌었어요. 다시 고르세요':'처음 선택'}</h3>${vote(c?b:a,'내가 우선한 것')}<div class="row">${c?btn('cx',i,'처음 선택 보기'):done(a)?btn('cx',i,'조건 추가','class="go"'):''}</div>
+${c&&!S.teach&&S.p[b]!=null&&S.p[a]!=null?`<p><b>${ACT[S.p[a]][0]} → ${ACT[S.p[b]][0]}</b><br>${S.p[a]===S.p[b]?'조건이 바뀌어도 선택이 그대로예요. 무엇이 흔들리지 않았나요?':'선택이 바뀌었어요. 무엇이 마음을 움직였나요?'}</p>`:''}
+${c&&done(b)?`<div class="box"><p>여기서 부딪히는 두 가지</p><h3>${p[4]}</h3><p>그리고</p><h3>${p[5]}</h3></div>`:''}</div></div>${tip('구역별로 한두 명에게 이유를 들은 뒤 조건을 추가해 주세요. 정답은 없어요. 무엇을 우선했는지가 중요해요.')}`};
+const frame=()=>{const z=S.s.zo;return `<svg viewBox="0 0 400 220" role="img" aria-label="단상에서 발표하는 교장선생님 영상 장면" style="width:100%;border-radius:10px;display:block"><rect width="400" height="220" fill="#b9a3cc"/><rect y="160" width="400" height="60" fill="#7d6293"/><rect x="40" y="14" width="320" height="38" fill="#fff"/><text x="${z===1?200:330}" y="41" text-anchor="middle" font-size="24" font-weight="700" fill="#562d76">${z===1?'이음고 체육대회':'대회'}</text>${z===1?'':'<rect x="40" y="14" width="258" height="38" fill="#a48cba"/>'}<ellipse cx="200" cy="102" rx="25" ry="29" fill="#f0c9a8"/><path d="M174 98q0-34 26-34t26 34q-8-17-26-17t-26 17" fill="#4a4152"/><circle cx="191" cy="101" r="3"/><circle cx="209" cy="101" r="3"/>${z===2?'<ellipse cx="200" cy="117" rx="8" ry="6" fill="#7a1f1f"/><circle cx="200" cy="115" r="30" fill="none" stroke="#d14b00" stroke-width="5"/>':'<path d="M193 117h14" stroke="#7a1f1f" stroke-width="3"/>'}<path d="M145 172q4-42 55-42t55 42z" fill="#2f3f66"/><path d="M192 131l8 18 8-18z" fill="#fff"/><path d="M140 166h120l-12 54h-96z" fill="#8a4b2a"/><path d="M140 166h120l-2 8H142z" fill="#b3683f"/><rect y="196" width="400" height="24" fill="#1d1028"/><text x="200" y="213" text-anchor="middle" font-size="14" fill="#fff">다음 달부터 휴대전화 검사를 실시하겠습니다</text></svg><div class="row">${btn('set','zo|1','현수막 살펴보기',on(z===1))}${btn('set','zo|2','입 모양 살펴보기',on(z===2))}</div>${z===1?'<p>가려졌던 현수막에 ‘체육대회’가 보여요.</p>':z===2?'<p>입 모양과 음성이 서로 맞지 않는 것 같아요.</p>':''}`};
+A.fact=()=>{const o=S.s.ev||{},st1=[0,1,2].every(i=>o[i]),st2=[3,4,5].every(i=>o[i]),pk=S.s.pk||[];
+const cards=l=>`<div class="g2">${l.map(i=>o[i]?`<div class="box"><h3>증거 ${EVI[i][0]}</h3><p>${EVI[i][1]}</p>${i===0?frame():''}${txt('real.e'+i,i<3?'알게 된 것과 아직 모르는 것':'이 증거가 말해 주는 것')}</div>`:btn('ev',i,`<h3>증거 ${EVI[i][0]}</h3><p>눌러서 열기</p>`,'class="ev"')).join('')}</div>`;
+return `<div class="box"><h3>오전 9시, 이음고등학교 단체채팅방</h3><p>교장선생님이 “다음 달부터 휴대전화 검사를 실시하겠다”고 발표하는 영상이 올라왔어요. 영상은 빠르게 공유되고, 항의 서명을 모으자는 글도 올라와요. 여러분은 학교의 팩트체크 위원회예요.</p><p class="mut">학교와 인물, 사건은 모두 가상이에요.</p></div>
+<div class="g2">${txt('real.cl','확인할 주장')}${txt('real.or','최초 출처')}</div><h3>1단계 증거</h3>${cards([0,1,2])}
+${st1?`<h3>중간 결정: 지금 무엇을 할까요?</h3><p>아직 확실하지 않아요. 그래도 위원회는 결정해야 해요.</p>${tip('1단계에서는 확정할 수 없도록 설계되어 있어요. 무엇을 우선했는지(빠른 대응, 정확성)를 물어 주세요.')}${vote('real.mid','결정한 이유')}<b>무엇을 우선했나요?</b>${vote('real.fast')}${txt('real.acc','최초 게시자가 재학생일 수 있다면, 공지에 게시 계정을 밝혀야 할까요?')}`:''}
+${st1&&done('real.mid')?`<h3>2단계 증거가 도착했어요</h3>${cards([3,4,5])}`:''}
+${st2&&done('real.mid')?`<h3>최종 판정</h3>${vote('real.end','판단 근거')}<div><b>근거가 된 증거를 고르세요</b><div class="row">${'ABCDEF'.split('').map((c,i)=>btn('pk',i,c+cnt('real.pk',i),on(pk.includes(i)))).join('')}</div></div>${txt('real.left','아직 확인하지 못한 것')}
+${done('real.end')?(S.s.con?`<div class="box"><h3>사건의 결론</h3><p>작년 체육대회 영상에 음성을 합성한 조작 영상이었어요. 다만 휴대전화 사용 규정을 고치려는 논의는 사실이었어요.</p>${S.teach?'':`<p><b>우리의 중간 결정은 “${Q['real.mid'][1][S.p['real.mid']]?.[0].replace(/[“”]/g,'')}”였어요.</b> ${['영상은 가짜였지만 규정 논의까지 거짓처럼 알려졌다면 절반은 틀린 셈이에요.','확산은 늦췄지만, 궁금해하는 학생들에게 무엇을 더 알려야 했을까요?','틀린 말은 하지 않았지만, 그동안 영상과 서명이 퍼졌어요.'][S.p['real.mid']]||''}</p>`}<p>탐지 도구의 “38%, 판정 불가”만으로는 결론을 낼 수 없었다는 점도 기억하세요.</p>${txt('real.again','중간 결정을 다시 한다면 무엇을 바꿀까요?')}</div>`:btn('set','con|1','사건의 결론 보기','class="go"')):''}`:''}`};
+A.temp=()=>{const i=S.s.ar||0;return `<p>이 작품은 누구의 창작에 가까울까요? 내 생각의 위치를 고르세요.</p>${pager('ar',6,n=>'사례 '+(n+1))}<div class="box"><p style="font-size:22px;font-weight:700">${ART[i]}</p></div>${vote('court.a'+i,'그 위치에 선 이유')}
+${S.teach?'':`<h3>내 창작 온도계</h3><div><div class="line">${[0,1,2,3,4].map(c=>`<span>${ART.map((_,n)=>S.p['court.a'+n]===c?`<b>${n+1}</b>`:'').join('')}</span>`).join('')}</div><div class="row" style="justify-content:space-between"><b>인간의 창작</b><b>AI의 창작</b></div></div>`}
+${ART.every((_,n)=>done('court.a'+n))?txt('court.much','AI를 얼마나 썼느냐가 중요할까요, 사람이 무엇을 했느냐가 중요할까요?'):''}`};
+A.issue=()=>{const i=S.s.is||0;return `<p>카드마다 칸 하나를 고르고 근거를 적어요. ‘법적으로 괜찮은가’와 ‘창작자에게 예의인가’를 따로 생각해 보세요.</p>${pager('is',6,n=>'카드 '+'ABCDEF'[n])}<div class="box"><p style="font-size:22px;font-weight:700">${ISS[i]}</p></div>${tip(i<3?'A는 저작권 보호기간이 끝난 작가의 화풍, B는 살아 있는 창작자의 화풍, C는 화풍이 아니라 구체적 표현의 복제예요.':'‘저작권’만의 문제인지 물어 주세요. 실제 가수의 목소리나 얼굴을 AI로 생성하지는 않아요.')}${vote('court.c'+i,'근거')}
+${ISS.every((_,n)=>done('court.c'+n))?txt('court.abc','A·B·C는 무엇이 같고 무엇이 다를까요?')+txt('court.def','D·E·F는 ‘저작권’만의 문제일까요?')+'<div class="g2"><div class="box"><h3>화풍을 닮게, 특정 작품을 똑같이</h3><p>분위기와 스타일을 빌리는 것과 구체적인 표현을 베끼는 것은 달라요.</p></div><div class="box"><h3>작품에 대한 권리, 사람에 대한 권리</h3><p>그림·노래의 권리와 목소리·얼굴의 권리는 달라요.</p></div></div>':''}`};
+A.trial=()=>{const s=S.s.star||{},j=S.p['court.jury'],v=S.p['court.v'];return `${CASE}${!S.teach&&v!=null?`<div class="stamp">${JUDGE[v][0]}</div>`:''}</div>
+<div class="box"><h3>오늘 법정이 다룰 세 가지 쟁점</h3>${ISQ.map((q,i)=>`<p><b>쟁점 ${i+1}</b> ${q}</p>`).join('')}<p>발언할 때는 어느 쟁점에 대한 것인지 먼저 밝혀요.</p></div>${S.teach?'':`${S.x['court.claim']?`<div class="box"><b>우리가 준비한 주장</b><p>${esc(S.x['court.claim'])}</p></div>`:''}${txt('court.last','변론서에서 마지막으로 다듬은 점')}`}
+<h3>재판 기록</h3><div class="st">${TALK.map((t,i)=>`<div class="box"><div class="row"><b style="flex:1 1 200px">${t}</b>${btn('time',120,'2분 시작')}<span class="row" style="gap:4px" role="group" aria-label="설득력">${L.on&&S.teach?`<span class="cnt" data-avg="court.s${i}">${avg('court.s'+i)}</span>`:''}${[1,2,3].map(n=>btn('star',i+'|'+n,(s[i]||0)>=n?'★':'☆',`aria-label="설득력 ${n}점" style="padding:0;width:44px;font-size:22px"`)).join('')}</span></div>${S.teach?'':txt('court.n'+i,'핵심 주장과 근거')}</div>`).join('')}</div><div class="row">${btn('time',300,'상호 질문 5분')}${btn('time',300,'배심원 토론 5분')}</div>${txt('court.qa','상호 질문에서 기억에 남는 질문과 답')}
+<h3>판결</h3>${vote('court.v','판결문: 우리는 무엇 때문에 이렇게 판단했나요?')}<b>무엇을 우선했나요?</b>${vote('court.f')}
+<h3>실제 배심원 모둠의 판결</h3>${vote('court.jury')}${!S.teach&&v!=null&&j!=null?`<p><b>${v===j?'내 판결과 같아요.':'내 판결과 달라요. 어디에서 갈렸을까요?'}</b></p>`:''}`};
+
+/* ---------- 활동지의 나머지 활동 ---------- */
+const MQ={'real.whym':['진짜라고 믿은 이유',Q['real.why'][1].map(x=>x[0])],'fair.src':['결과를 다르게 만든 것',['나의 기록 (검색·클릭·시청 시간)','나에 대한 정보 (나이·위치·기기)','다른 사람의 선택']],'brain.what':['라벨에 표시할 것',['사용한 단계','사용한 정도','도구 이름','입력한 질문']]};
+const multi=k=>S.teach&&Q[k]?vote(k):`<div class="ops">${MQ[k][1].map((t,i)=>btn('mul',k+'|'+i,`<b>${t}</b>${cnt(k,i)}`,`style="text-align:left" ${on((S.s[k]||[]).includes(i))}`)).join('')}</div>`;
+['real.whym','fair.src'].forEach(k=>add(k,MQ[k][0],MQ[k][1].map(x=>[x])));
+const times=l=>`<div class="row">${l.map(([m,t])=>btn('time',m*60,`${t} ${m}분`)).join('')}</div>`;
+const conc=(k,q,a)=>`<div class="box">${txt(k,q)}${S.s[k]?`<p><b>${a}</b></p>`:btn('set',k+'|1','확인하기')}</div>`;
+const propose=(k,max,l,ph)=>{const a=S.s[k]||[],n=a.filter(x=>x.on).length,v=S.s[k+'V']||[];a.forEach((x,i)=>{if(x.i==null)x.i=a.reduce((m,y)=>Math.max(m,y.i??-1),-1)+1});
+ if(pupil())return `${txt(k==='visaP'?'visa.mine':'fair.mine',l,ph)}${a.length?`<h3>꼭 필요한 것을 ${max}가지까지 고르세요</h3><div class="st">${a.map(x=>btn('pvote',`${k}|${x.i}|${max}`,esc(x.t)+(x.on?' (학급이 고름)':''),`style="display:block;width:100%;text-align:left" ${on(v.includes(x.i))}`)).join('')}</div>`:'<p class="mut">선생님이 제안을 올리면 여기에서 투표할 수 있어요.</p>'}`;
+ return `<div class="box"><label>${l}<input id="new-${k}" maxlength="80" placeholder="${esc(ph)}"></label>${btn('addp',k,'제안 올리기','class="go"')}</div>${a.length?`<p>학급이 고른 ${max}가지를 누르세요. 지금 ${n}가지를 골랐어요.</p><div class="st">${a.map((x,i)=>`<div class="row">${btn('selp',`${k}|${i}|${max}`,esc(x.t)+cnt(PK[k],x.i),`style="flex:1;text-align:left" ${on(x.on)}`)}${btn('delp',k+'|'+i,'지우기')}</div>`).join('')}</div>`:''}`};
+const ROLE=[['진행'],['기록'],['발표'],['이의 제기']];
+add('visa.first','둘 다 지킬 수 없다면 먼저 지키고 싶은 원칙',PR.map(p=>[p[0]]));
+APPS.slice(2).forEach((a,i)=>add('visa.j'+i,a[1]+' 모둠의 판정',VERD));
+add('brain.how','종이를 덮고 짝에게 설명해 보니',[['쉬웠다'],['조금 막혔다'],['거의 설명하지 못했다']]);
+add('brain.role','공청회에서 우리 모둠의 역할',[['찬성 학생','AI를 안 쓴 학생이 손해 보지 않아야 한다'],['우려하는 학생','정직하게 표시하면 감점될까 걱정된다'],['교사','평가의 공정성과 학생의 성장을 함께 봐야 한다'],['학부모','아이가 스스로 생각하는 힘을 기르길 바란다'],['사회자·기록','발언 시간을 지키고 쟁점을 정리한다']]);
+add('fair.trust','중요한 결정, AI에게 맡겨도 될까?',[['적극 찬성','AI가 사람보다 더 공정하게 판단할 수 있다'],['조건부 찬성','조건이 지켜진다면 맡겨도 된다'],['조건부 반대','특별한 경우가 아니라면 맡기면 안 된다'],['반대','사람에 대한 중요한 결정은 사람이 해야 한다']]);
+SVC.forEach((s,i)=>add('fair.j'+i,s[0]+' 모둠의 결정',Q['fair.s0'][1]));
+add('real.form','나는 무엇으로 판단했나?',[['정보의 내용'],['정보의 모양']]);
+add('real.news','이것만으로 “거짓”이라고 말해도 될까?',[['충분하다','거짓이라고 말할 수 있다'],['더 확인해야 한다','아직 빠진 확인이 있다'],['판단할 수 없다','확인할 방법이 없다']]);
+add('real.fast','중간 결정에서 우선한 가치',[['빠른 대응'],['정확성']]);
+add('real.deep','친구 얼굴로 만든 AI 영상, 친구에게만 보낸다면?',[['괜찮다'],['조건이 맞으면 괜찮다'],['괜찮지 않다']]);
+add('court.role','모의법정에서 우리 모둠의 역할',[['원고','다른 공모전 참가자'],['피고','작품을 제출한 학생 한빛'],['참고인','원작자·창작자 측'],['참고인','AI 서비스 기업'],['참고인','공모전 주최자'],['배심원','심사위원']]);
+add('court.jury','실제 배심원 모둠의 판결',JUDGE);
+A.hard=()=>`<p>앞 시간의 신청서는 판정이 쉬웠어요. 오늘의 신청서에는 좋은 점과 걱정되는 점이 함께 들어 있어요.</p><div class="box"><h3>한 원칙을 지킬수록 다른 원칙을 어기게 된다면, 무엇을 먼저 지킬까요?</h3></div>${vote('visa.first','그 원칙을 고른 이유')}`;
+A.joint=()=>`<p>모둠마다 1분 발표하고, 다른 모둠은 반드시 이의를 한 가지 제기해요. 이의는 판정을 더 단단하게 만들어요.</p>${times([[1,'발표'],[1,'이의와 답']])}
+<div class="g2">${APPS.slice(2).map((a,i)=>`<div class="box"><h3>${a[0]} ${a[1]}</h3>${vote('visa.j'+i)}${txt('visa.jf'+i,a[1]+' 모둠이 우선한 원칙')}${txt('visa.jo'+i,a[1]+' 모둠에 내가 제기할 이의')}</div>`).join('')}</div>
+<div class="box"><b>이의가 떠오르지 않는다면</b><p>“그 조건을 AI 회사가 지키지 않으면 어떻게 합니까?”</p><p>“추방하면 그 AI가 꼭 필요한 사람은 어떻게 됩니까?”</p><p>“그 원칙을 포기해서 피해를 보는 사람은 누구입니까?”</p></div><div class="g2">${txt('visa.got','우리 모둠이 받은 이의')}${txt('visa.ans','우리 모둠의 답')}</div>`;
+A.declare=()=>`<h3>어떤 AI든 인간 세상에 들어오려면 이것만은 꼭 지켜야 한다</h3><p>모둠마다 한 문장씩 제안하고, 학급이 세 가지를 골라요.</p>${tip('이 화면을 전자칠판에 띄우고 모둠의 제안을 받아 적어 주세요. 실시간 투표가 켜져 있으면 올린 제안을 학생이 기기에서 고를 수 있어요.')}${propose('visaP',3,'우리 모둠이 제안하는 문장','사람인 척하지 않고 AI라고 밝히기')}${txt('visa.miss','고른 세 가지에서 빠진 것은?')}`;
+A.write=()=>{const m=S.s.wm,c=S.s.wc;return `<h3>주제: 교복 자율화에 대한 내 의견</h3><p>선생님이 정해 준 방법으로 세 문장을 써요.</p>${tip('옮겨 쓴 학생이 설명에서 막히는 경험이 핵심이에요. 지적하는 분위기가 되지 않게, 과제 조건이 달랐음을 바로 밝혀 주세요.')}${times([[3,'쓰기'],[2,'설명하기'],[3,'나누기']])}
+<div class="row">${['가 방법','나 방법'].map((t,i)=>btn('set','wm|'+i,t,on(m===i))).join('')}</div>
+${m==null?'':c?`<div class="box"><h3>글을 덮었어요</h3><p>방금 쓴 내용을 짝에게 말로 설명해 보세요.</p>${btn('set','wc|0','글 다시 보기')}</div><h3>설명해 보니 어땠나요?</h3>${vote('brain.how')}${txt('brain.lack','두 방법으로 쓴 글 중 한쪽에는 없는 것은?')}${conc('brain.out','생각하는 일을 통째로 AI에게 넘기는 것을 무엇이라고 할까요?','이것을 ‘사고의 외주화’라고 해요. 문제는 AI를 썼는가가 아니라, 생각을 누가 했는가예요.')}`:
+`${m?'<div class="box"><b>아래 AI의 답을 그대로 옮겨 적으세요</b><p>교복 자율화는 학생의 개성과 자기결정권을 존중한다는 점에서 긍정적이다. 다만 의류 구입에 따른 경제적 부담과 학생 간 위화감이 생길 수 있다. 따라서 학교 구성원의 충분한 논의를 거쳐 단계적으로 도입하는 것이 바람직하다.</p><p class="mut">수업을 위해 만든 예시 답이에요.</p></div>':'<div class="box"><b>AI나 검색 없이 내 생각을 직접 쓰세요</b></div>'}${[1,2,3].map(i=>txt('brain.w'+i,'문장 '+i)).join('')}${btn('set','wc|1','다 썼어요, 글 덮기','class="go"')}`}`};
+const TT=['직접 작성','AI와 함께','AI가 작성'],WHO=['선생님만','친구들도','모두에게 공개'],DET=['한 줄 표시','단계별 표시','대화 기록 첨부'];
+const labEdit=k=>STEPS.map((s,i)=>`<div><b>${s}</b><div class="row">${TT.map((t,j)=>btn('lab',`${k}|${i}|${j}`,t+cnt('brain.'+k+i,j),on((S.s[k]||{})[i]===j))).join('')}</div></div>`).join('');
+const labCard=(k,d,w,wh)=>{const l=S.s[k]||{},u=STEPS.filter((_,i)=>l[i]>0),has=n=>!wh||wh.includes(n);return `<div class="lab"><h3>AI 사용량 표시</h3>${!Object.keys(l).length?'<p style="padding:14px 0">단계를 고르면 여기에 라벨이 만들어져요.</p>':d===0?`<p style="padding:10px 0"><b>${u.length?`${has(0)?u.join(', ')+'에':'일부 단계에'} AI를 사용함`:'모두 직접 작성함'}</b></p>`:STEPS.map((s,i)=>l[i]==null?'':`<div><span>${s}</span><b>${has(1)?TT[l[i]]:l[i]?'AI 사용':'직접 작성'}</b></div>`).join('')}${wh?.includes(2)?`<div><span>도구 이름</span><b>${esc(S.x['brain.tool'])||'적어 주세요'}</b></div>`:''}${wh?.includes(3)?`<div><span>입력한 질문</span><b>${esc(S.x['brain.ask'])||'적어 주세요'}</b></div>`:''}${d===2?'<div><span>대화 기록</span><b>첨부</b></div>':''}${w!=null?`<p style="padding-top:8px">공개 범위: ${WHO[w]}</p>`:''}</div>`};
+A.sample=()=>`<p>식품에 성분표가 붙듯, 과제에 이런 표시가 붙는다면 어떨까요?</p><div class="g2"><div class="lab"><h3>AI 사용량 표시</h3>${[['자료 찾기','AI 사용: 검색과 요약에 사용'],['개요 짜기','직접 작성'],['초고 쓰기','직접 작성'],['맞춤법 고치기','AI 사용: 교정에 사용']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="st">${txt('brain.diff','과제에 이런 표시가 붙으면 무엇이 달라질까요?')}<p class="mut">‘AI 사용량 표시제’는 수업을 위해 만든 가상의 제도예요.</p></div></div>${tip('학생이 실제 규정을 물으면 소속 학교의 수행평가 지침을 따르도록 안내해 주세요.')}`;
+A.label=()=>{const w=S.s['brain.what']||[];return `<p>세 가지를 정하면 라벨이 바로 바뀌어요. 너무 간단하면 알 수 있는 것이 없고, 너무 자세하면 쓰기 번거로워요.</p><h3>무엇을 표시할까요?</h3>${multi('brain.what')}<h3>얼마나 자세히 표시할까요?</h3>${pager('ld',3,n=>DET[n]+cnt('brain.ld',n))}<h3>누가 볼까요?</h3>${pager('lw',3,n=>WHO[n]+cnt('brain.lw',n))}
+<div class="g2"><div class="st"><p>예시 과제를 하나 떠올리며 채워 보세요.</p>${labEdit('lb')}</div><div class="st">${labCard('lb',S.s.ld||0,S.s.lw||0,w)}${w.includes(2)?txt('brain.tool','도구 이름'):''}${w.includes(3)?txt('brain.ask','입력한 질문'):''}${txt('brain.honest','이 라벨을 내가 써야 한다면 솔직하게 쓸 수 있을까요? 왜 그런가요?')}</div></div>`};
+A.hearing=()=>{const r=S.p['brain.role'],R=Q['brain.role'][1];return `<div class="box"><p>학급 공청회 안건</p><h3>모든 과제에 AI 사용량 표시를 의무화한다</h3></div><p>내 생각과 다른 역할이어도 그 입장에서 가장 설득력 있게 말해요.</p>${vote('brain.role')}${times([[2,'역할별 발언'],[7,'상호 질문'],[5,'투표와 이유 쓰기']])}
+${S.teach?'':`<div class="g2">${txt('brain.claim','우리 역할의 주장')}${txt('brain.base','근거')}${txt('brain.q','상대에게 할 질문')}</div><h3>다른 역할의 핵심 발언</h3><div class="g2">${R.map((x,i)=>i===r?'':txt('brain.memo'+i,x[0]+'의 발언 메모')).join('')}</div>`}${txt('brain.loss','정직하게 표시한 학생이 손해를 본다면 어떻게 해야 할까요?')}
+<h3>역할을 내려놓고 투표해요</h3>${tip('투표 결과보다 이유를 들어 주세요. “어떤 조건이면 찬성하겠는가?”를 물어 주세요.')}${vote('brain.law','고른 이유, 조건부라면 그 조건')}`};
+A.manual=()=>`<p>AI를 쓸 때 내가 실제로 지킬 수 있는 수칙을 써요.</p>${[1,2,3].map(i=>txt('brain.m'+i,'나의 뇌 세이버 수칙 '+i)).join('')}<h3>내 과제에 붙일 라벨</h3><div class="g2"><div class="st">${labEdit('lm')}</div>${labCard('lm',1)}</div>`;
+A.search=()=>`<p>두 학생이 같은 검색어를 입력했어요.</p><div class="g2">${[['A의 화면',['스마트폰 중독의 위험','청소년 SNS 사용 제한 필요','집중력 저하 연구','스마트폰 금지 학교 사례'],'o'],['B의 화면',['스마트폰을 활용한 학습','청소년 디지털 창작 사례','스마트폰으로 공부하는 방법','AI 학습앱 활용법'],'x']].map(p=>`<div class="phone"><div class="scr"><b>${p[0]}</b><div class="bub">청소년 스마트폰 사용</div>${p[1].map(t=>`<div class="vid ${p[2]}">${t}</div>`).join('')}</div></div>`).join('')}</div><p class="mut">수업을 위해 만든 가상의 화면이에요.</p>${txt('fair.why','같은 검색어인데 왜 결과가 다를까요?')}<h3>결과를 다르게 만든 것을 모두 고르세요</h3>${multi('fair.src')}${conc('fair.bub','비슷한 정보만 계속 보게 되는 현상을 무엇이라고 할까요?','이것을 ‘필터버블’이라고 해요. 다음 활동에서는 추천 규칙을 직접 정해 봐요.')}`;
+A.trust=()=>`<p>성적, 대출, 채용, 대학 입학, 범죄 예측처럼 삶에 큰 영향을 주는 결정이에요. 내 생각과 가장 가까운 곳을 고르세요.</p>${vote('fair.trust','내 이유, 조건부라면 어떤 조건?')}`;
+A.debate=()=>`<p>모둠마다 1분 발표하고, 다른 모둠은 반드시 질문 하나를 해요.</p>${times([[1,'발표'],[1,'질문']])}<div class="g2">${SVC.map((s,i)=>`<div class="box"><h3>${s[0]}</h3>${vote('fair.j'+i)}${txt('fair.jb'+i,s[0]+' 모둠의 가장 중요한 근거')}${txt('fair.jq'+i,s[0]+' 모둠에 내가 할 질문')}</div>`).join('')}</div><div class="box"><b>질문이 떠오르지 않는다면</b><p>“정확도가 95%라면 사용해도 괜찮습니까?”</p><p>“사람의 판단도 편향되어 있는데 AI만 문제인가요?”</p><p>“공정성을 높이면 정확도가 떨어질 수 있는데, 무엇을 우선해야 할까요?”</p></div>`;
+A.five=()=>`<h3>우리 반이 생각하는 공정한 AI의 조건</h3><p>모둠마다 꼭 필요한 조건을 한 가지씩 제안하고, 학급이 다섯 가지를 골라요.</p>${tip('이 화면을 전자칠판에 띄우고 제안을 받아 적어 주세요. 실시간 투표가 켜져 있으면 올린 제안을 학생이 기기에서 고를 수 있어요.')}${propose('fairP',5,'우리 모둠의 제안','판단한 이유를 알려 줘야 한다')}`;
+const CHK=[['누가 만들었나?','작성자, 계정, 기관'],['언제 만들어졌나?','날짜, 오래된 자료의 재사용'],['원 출처가 존재하는가?','처음 나온 곳'],['다른 언론이나 기관에서도 확인되는가?','교차검증'],['사진이나 영상이 실제 상황과 맞는가?','원본 찾기']];
+A.news=()=>{const o=S.s.no||[];return `<div class="phone"><div class="scr" style="min-height:0"><b>의심스러운 게시물</b><div class="bub">내년부터 모든 고등학생의 스마트폰 사용이 하루 2시간으로 제한된다.</div></div></div>${times([[5,'검증 계획'],[7,'검색으로 검증'],[5,'판단']])}<h3>검색하기 전에, 확인할 순서대로 누르세요</h3><div class="ops">${CHK.map((c,i)=>btn('ord',i,`<b>${o.includes(i)?o.indexOf(i)+1+'. ':''}${c[0]}</b>${cnt('real.ord',i,'명이 먼저')}<br><small>${c[1]}</small>`,`style="text-align:left" ${on(o.includes(i))}`)).join('')}</div>
+${L.on&&S.teach?`<h3>지금까지 찾은 것만으로 “거짓”이라고 말해도 될까요?</h3>${vote('real.news')}`:o.length===5?`<h3>계획한 순서대로 직접 찾아보세요</h3>${o.map((i,n)=>txt('real.n'+i,`${n+1}. ${CHK[i][0]}`,'찾은 결과')).join('')}<p>“공식 출처에서 찾을 수 없다”도 검증 결과예요.</p><h3>지금까지 찾은 것만으로 “거짓”이라고 말해도 될까요?</h3>${vote('real.news','판단 이유, 부족한 확인')}`:'<p class="mut">다섯 가지를 모두 누르면 결과를 적는 칸이 열려요.</p>'}`};
+A.ask=()=>`<p>AI는 팩트체커가 될 수도, 허위정보를 만드는 도구가 될 수도 있어요. 학교에서 쓰는 AI 도구에 앞 활동의 게시물을 물어보세요.</p>${[['묻기','“이 내용이 사실인지 확인해줘.”','AI의 답'],['따지기','“네 답변의 근거가 되는 출처를 알려줘.”','AI가 알려 준 출처'],['열어 보기','출처를 직접 열어 실제로 있는 자료인지, 내용이 맞는지 확인해요.','확인 결과']].map((x,i)=>`<div class="box"><h3>${x[0]}</h3><p>${x[1]}</p>${txt('real.k'+i,x[2])}</div>`).join('')}${txt('real.only','우리 모둠의 한 줄: AI의 팩트체크 답변은 어떤 때만 그대로 쓸까요?')}`;
+A.deep=()=>`<div class="box"><h3>친구 얼굴로 재미있는 AI 영상을 만들어 친구에게만 보낸다면 괜찮을까요?</h3></div>${[['동의','얼굴의 주인이 동의했는가? 마음이 바뀌면 되돌릴 수 있는가?'],['통제','한 번 보낸 영상이 다른 곳으로 퍼지는 것을 막을 수 있는가?'],['책임','문제가 생겼을 때 만든 사람은 어떤 책임을 지게 되는가?']].map((x,i)=>txt('real.d'+i,`${x[0]}: ${x[1]}`)).join('')}<h3>나의 결론</h3>${vote('real.deep','그렇게 생각한 이유')}${txt('real.sat','더 생각해 보기: 풍자 영상에도 AI 생성 표시를 반드시 해야 할까요?')}<p class="tip">딥페이크로 힘든 일을 겪었거나 걱정되는 일이 있다면 선생님이나 학교 상담 창구에 언제든 도움을 요청하세요.</p>`;
+const STP=[['S · Stop','바로 공유하지 않는다'],['C · Check Source','출처를 확인한다'],['A · Another Source','다른 출처와 비교한다'],['N · Notice Context','날짜, 맥락, 사진·영상의 원본을 확인한다'],['','']];
+const pv=(i,j)=>S.x[`real.p${i}${j}`]??STP[i][j];
+A.proto=()=>`<p>네 단계는 예시예요. 다섯 번째는 우리 모둠이 정해요. 예시를 고쳐 완전히 새로운 절차를 만들어도 돼요.</p><div class="box"><label>우리 절차의 이름<input id="pname" data-x="real.pname" value="${esc(S.x['real.pname'])}"></label>${STP.map((_,i)=>`<div class="g2"><label>${i+1}단계 이름<input id="p${i}0" data-x="real.p${i}0" value="${esc(pv(i,0))}"></label><label>하는 일<input id="p${i}1" data-x="real.p${i}1" value="${esc(pv(i,1))}"></label></div>`).join('')}</div><p>완성한 절차는 ‘내 기록’에서 복사해 가져갈 수 있어요.</p>`;
+const CASE='<div class="doc"><p class="mut">2028 청소년 디지털아트 대상 사건 (가상)</p><h3>“AI가 그린 그림인데 왜 사람이 상을 받나요?”</h3><ul><li>고등학생 한빛은 생성형 AI에 프롬프트를 여러 번 입력했다.</li><li>특정 애니메이션 작가의 화풍을 프롬프트에 썼다.</li><li>약 40장을 생성해 3장을 골라 합성했다.</li><li>배경과 인물 표정을 직접 수정했다.</li><li>공모전 규정에는 AI 사용 여부가 명시되어 있지 않았다.</li></ul>';
+const ISQ=['AI를 활용한 작품을 학생의 창작물로 인정할 수 있는가?','특정 창작자의 스타일을 프롬프트로 쓰는 것은 어디까지 허용해야 하는가?','AI 활용 사실을 밝히지 않은 작품의 수상을 인정해야 하는가?'];
+A.case=()=>`<p>한빛은 전국 청소년 디지털아트 공모전에서 대상을 받았어요. 그런데 다른 참가자가 이의를 제기했어요.</p>${CASE}</div><h3>우리 모둠의 역할</h3><p>내 생각과 다른 역할이어도 그 입장에서 가장 설득력 있는 주장을 찾아요.</p>${vote('court.role')}`;
+A.brief=()=>{const r=S.p['court.role'],o=r!=null&&Q['court.role'][1][r];return `${times([[15,'변론 준비']])}${o?`<h3>우리 역할: ${o[0]} (${o[1]})</h3>`:'<p>활동 3에서 역할을 고르면 맞는 양식만 보여요.</p>'}${r===5?'':`<div class="st"><h3>변론서</h3>${[['stand','어떤 입장에서 말하나요?'],['claim','우리의 주장 (한 문장)'],['g1','근거 1: 사건의 사실에서 찾기'],['g2','근거 2: 쟁점 카드에서 배운 구분 활용'],['q','상대 주장의 약한 부분을 묻는 질문'],['re','예상되는 반박과 우리의 답']].map(x=>txt('court.'+x[0],x[1])).join('')}</div>`}${r!=null&&r!==5?'':`<div class="st"><h3>배심원의 판단 기준표</h3><p>무엇을 확인하면 판단할 수 있을까요?</p>${ISQ.map((q,i)=>txt('court.i'+i,`쟁점 ${i+1}. ${q}`)).join('')}</div>`}`};
+A.twist=()=>{const ch=TWIST.filter((_,i)=>S.p['court.t'+i]===0),v=S.p['court.v'];return `<p>${!S.teach&&v!=null?`내 판결은 <b>${JUDGE[v][0]}</b>였어요. `:''}조건을 하나씩 바꾸면 판결도 달라질까요?</p><div class="g2">${TWIST.map((t,i)=>`<div class="box"><b>${t}</b>${vote('court.t'+i,'이유')}</div>`).join('')}</div>${!S.teach&&TWIST.every((_,i)=>S.p['court.t'+i]!=null)?`<div class="box"><h3>${ch.length?`${ch.length}개 조건에서 판결이 달라졌어요`:'어떤 조건에서도 판결이 그대로예요'}</h3><p>${ch.length?'판결을 바꾼 조건에 내가 중요하게 여긴 기준이 들어 있어요.':'무엇이 판결을 흔들리지 않게 했나요?'}</p>${txt('court.key','내 판결을 가장 많이 바꾼 조건과 그 이유')}</div>`:''}`};
+A.charter=()=>`<h3>AI를 활용해 창작할 때 나는</h3><p>오늘의 판결을 떠올리며, 실제로 지킬 수 있는 문장으로 다섯 가지를 써요.</p>${[1,2,3,4,5].map(i=>txt('court.h'+i,'나의 AI 창작 헌장 '+i)).join('')}`;
+
+
+const P=[
+{id:'visa',h:'1~2차시',t:'AI 출입국 심사대',s:'인간 세상에 온 AI, 통과 vs 추방!',n:1,a:[['직감 심사',A.gut],['심사 기준 익히기',A.match],['연습 심사',()=>A.visa(0,2)],['나의 핵심 원칙',()=>ending('visa',0)],['어려운 심사',A.hard],['본심사',()=>A.visa(2,4)],['합동 심사',A.joint],['우리 반 선언',A.declare]],e:[['내가 심사관이라면','','만큼은 절대 양보하지 않겠다.']],
+i:'<rect x="28" y="16" width="64" height="88" rx="8" fill="#562d76"/><circle cx="60" cy="52" r="19" fill="none" stroke="#cca5eb" stroke-width="5"/><path d="M41 52h38M60 33q-14 19 0 38q14-19 0-38" fill="none" stroke="#cca5eb" stroke-width="4"/><path d="M44 86h32" stroke="#cca5eb" stroke-width="6"/><g transform="rotate(18 88 84)"><rect x="70" y="82" width="38" height="13" rx="3" fill="#d14b00"/><path d="M84 82V66a7 7 0 1 1 10 0v16z" fill="#a33b00"/></g>'},
+{id:'brain',h:'3~4차시',t:'뇌 세이버 작전',s:'AI의 생각 먹튀를 막아라!',n:3,a:[['생각 먹튀 체험',A.write],['맡길까, 지킬까',A.sort],['이것도 먹튀일까',A.kids],['나의 뇌 세이버 선',()=>ending('brain',0)],['과제에 붙는 라벨',A.sample],['라벨 설계',A.label],['학급 공청회',A.hearing],['AI 사용 설명서',A.manual]],e:[['AI가 아무리 잘해도','','만큼은 내가 직접 하겠다.']],
+i:'<path d="M60 10l42 14v32q0 36-42 54Q18 92 18 56V24z" fill="#562d76"/><path d="M58 34q-10-8-18 1-12 2-9 14-6 10 4 17 3 13 23 11zM62 34q10-8 18 1 12 2 9 14 6 10-4 17-3 13-23 11z" fill="#f3a77e"/><path d="M42 46q8 0 8 8M40 64q8-2 10-8M78 46q-8 0-8 8M80 64q-8-2-10-8" fill="none" stroke="#a33b00" stroke-width="4" stroke-linecap="round"/>'},
+{id:'fair',h:'5~6차시',t:'AI 공정성 심사위원회',s:'편향을 찾아라!',n:5,a:[['같은 검색어, 다른 화면',A.search],['추천 알고리즘 설계자',A.algo],['AI 채용심사',A.hire],['나의 우선순위',()=>ending('fair',0)],['AI에게 맡겨도 될까',A.trust],['공정성 심사위원회',A.board],['발표와 반론',A.debate],['공정한 AI의 5가지 조건',A.five],['수업을 마치며',()=>ending('fair',1)]],e:[['AI가 판단할 때 나는','보다','을(를) 우선하겠다.'],['AI가 사람에 대한 중요한 결정을 내릴 때, 나는','','만큼은 반드시 지켜져야 한다고 생각한다.']],
+i:'<path d="M57 18h6v78h-6z" fill="#562d76"/><rect x="38" y="94" width="44" height="10" rx="4" fill="#562d76"/><path d="M20 40L100 24" stroke="#562d76" stroke-width="7" stroke-linecap="round"/><path d="M20 40L8 72h24zM100 24L88 56h24z" fill="none" stroke="#8c66ab" stroke-width="3"/><path d="M4 72h32q-3 15-16 15T4 72z" fill="#d14b00"/><path d="M84 56h32q-3 15-16 15T84 56z" fill="#cca5eb"/>'},
+{id:'real',h:'7~8차시',t:'REAL or FAKE',s:'AI 시대의 진실 게임',n:7,a:[['스피드 라운드',A.speed],['공유 버튼 앞에서',A.share],['뉴스 해부실',A.news],['AI에게 물어보기',A.ask],['팩트체크 위원회',A.fact],['딜레마 토론',A.deep],['정보검증 프로토콜',A.proto],['수업을 마치며',()=>ending('real',0)]],e:[['확실하지 않은 정보를 만났을 때, 나는','보다','을(를) 우선하겠다.']],
+i:'<rect x="32" y="8" width="56" height="104" rx="10" fill="#2b1040"/><path d="M38 20h22v78H38z" fill="#cca5eb"/><path d="M60 20h22v78H60z" fill="#d14b00"/><path d="M60 38q-16 0-16 20t16 22z" fill="#f0c9a8"/><path d="M60 38h16v14h-6v14h6v14H60z" fill="#fff"/><circle cx="53" cy="56" r="3" fill="#2b1040"/><rect x="65" y="54" width="7" height="5" fill="#2b1040"/>'},
+{id:'court',h:'9~10차시',t:'AI 저작권 법정',s:'이 작품의 주인은 누구?',n:9,a:[['창작 온도계',A.temp],['쟁점 카드',A.issue],['사건 공개',A.case],['변론 준비',A.brief],['모의법정',A.trial],['반전 질문',A.twist],['나의 AI 창작 헌장',A.charter],['수업을 마치며',()=>ending('court',0)]],e:[['AI와 함께 창작할 때, 나는','','만큼은 내가 직접 하겠다.']],
+i:'<rect x="16" y="92" width="62" height="14" rx="4" fill="#562d76"/><g transform="rotate(-35 62 56)"><rect x="40" y="30" width="36" height="46" rx="4" fill="#d14b00"/><rect x="34" y="26" width="48" height="10" rx="4" fill="#a33b00"/><rect x="34" y="70" width="48" height="10" rx="4" fill="#a33b00"/><rect x="76" y="48" width="50" height="10" rx="5" fill="#8c66ab"/></g>'}];
+
+/* ---------- 실시간 투표: 선생님 PC의 server.ps1로 열었을 때만 켜진다 ---------- */
+const mem={},cidGet=()=>{try{const c=localStorage.getItem(KEY+'-c');if(c)return c}catch(e){}const c=mem.c||(mem.c=Array.from({length:20},()=>Math.floor(Math.random()*36).toString(36)).join(''));try{localStorage.setItem(KEY+'-c',c)}catch(e){}return c};
+const CID=cidGet(),pupil=()=>L.on&&!L.teach;
+// 내가 고른 것 전체를 {질문: [번호]}로 모은다
+const ballot=()=>{const b={},s=S.s,each=(o,f)=>{for(const k in o||{})if(o[k]!=null)f(k,o[k])};
+ each(S.p,(k,v)=>{if(Q[k])b[k]=[v]});['real.whym','fair.src','brain.what'].forEach(k=>{if(s[k]?.length)b[k]=s[k]});if(s.no?.length)b['real.ord']=[s.no[0]];if(s.pk?.length)b['real.pk']=s.pk;['ld','lw'].forEach(k=>{if(s[k]!=null)b['brain.'+k]=[s[k]]});['lb','lm'].forEach(k=>each(s[k],(i,v)=>b['brain.'+k+i]=[v]));
+ each(s.mg,(i,v)=>b['visa.m'+i]=[v]);APPS.forEach((_,i)=>each(s['pr'+i],(n,v)=>b[`visa.k${i}_${n}`]=[v]));APPS.forEach((_,i)=>{if(s['f'+i]!=null)b['visa.f'+i]=[+s['f'+i]]});
+ SVC.forEach((_,i)=>each(s['cr'+i],(n,v)=>b[`fair.c${i}_${n}`]=[v]));each(s.star,(i,v)=>{if(v)b['court.s'+i]=[v]});if(s.ru!=null)b['fair.ru']=[s.ru];
+ (s.so||[]).forEach((o,c)=>o&&STEPS.forEach((_,i)=>{const v={...s.so[0],...o}[i];if(v!=null)b[`brain.o${c}_${i}`]=[v]}));
+ PROPS.forEach(k=>{if(s[k+'V']?.length)b[PK[k]]=s[k+'V']});return b};
+// 선생님이 집계를 지우면 학생 화면의 선택도 풀어 다시 투표하게 한다
+const unpick=k=>{const s=S.s;let m;delete S.p[k];if(k==='real.whym'||k==='fair.src'||k==='brain.what')delete s[k];else if(k==='real.ord')s.no=[];else if(k==='real.pk')s.pk=[];else if(m=k.match(/^brain\.(ld|lw)$/))delete s[m[1]];else if(m=k.match(/^brain\.(lb|lm)(\d)$/))delete s[m[1]]?.[m[2]];else if(k==='fair.ru'){delete s.ru;s.dy=0}
+ else if(m=k.match(/^visa\.m(\d)$/))delete s.mg?.[m[1]];else if(m=k.match(/^visa\.k(\d)_(\d)$/))delete s['pr'+m[1]]?.[m[2]];else if(m=k.match(/^visa\.f(\d)$/))delete s['f'+m[1]];
+ else if(m=k.match(/^fair\.c(\d)_(\d)$/))delete s['cr'+m[1]]?.[m[2]];else if(m=k.match(/^court\.s(\d)$/))delete s.star?.[m[1]];else if(m=k.match(/^brain\.o(\d)_(\d)$/))delete s.so?.[m[1]]?.[m[2]];
+ else PROPS.forEach(p=>{if(PK[p]===k)delete s[p+'V']});delete L.sent[k]};
+const hasWork=()=>Object.keys(S.p).length||Object.values(S.x).some(Boolean)||Object.keys(ballot()).length;
+const post=(u,o)=>fetch('api/'+u,{method:'POST',headers:{'X-Class':'1','Content-Type':'application/x-www-form-urlencoded'},body:Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const tell=o=>post('teacher',o).then(poll1,()=>{L.ok=false;patch()});
+const flush=async()=>{if(!pupil()||L.gate||L.busy)return;const b=ballot(),d={};for(const k of new Set([...Object.keys(b),...Object.keys(L.sent)])){const v=(b[k]||[]).join(',');if(v!==(L.sent[k]||''))d[k]=v}
+ const ks=Object.keys(d).slice(0,150);if(!ks.length)return;L.busy=true;try{const r=await post('vote',{c:CID,sid:L.sid,v:ks.map(k=>k+':'+d[k]).join(';')});if(r.ok)ks.forEach(k=>{if(d[k])L.sent[k]=d[k];else delete L.sent[k]});L.ok=true}catch(e){L.ok=false}L.busy=false;patch()};
+const share=()=>{if(!L.on||!L.teach)return;PROPS.forEach(k=>{const j=JSON.stringify(S.s[k]||[]);if(j!==(L.shared[k]??'[]')){L.shared[k]=j;fetch('api/teacher',{method:'POST',headers:{'X-Class':'1'},body:`a=props&k=${k}&t=${encodeURIComponent(j)}`}).catch(()=>{delete L.shared[k]})}})};
+// 숫자만 바꿔 끼워, 글을 쓰는 중에도 화면이 튀지 않게 한다
+const patch=()=>{document.querySelectorAll('[data-n]').forEach(e=>{const [k,i]=e.dataset.n.split('|');e.textContent=tot(k,i)+(e.dataset.u||'')});
+ document.querySelectorAll('[data-bar]').forEach(e=>{const [k,i]=e.dataset.bar.split('|');e.style.width=tot(k,i)/Math.max(1,...Q[k][1].map((_,n)=>tot(k,n)))*62+'%'});
+ document.querySelectorAll('[data-avg]').forEach(e=>e.textContent=avg(e.dataset.avg));
+ const n=$('#net');if(n)n.textContent=L.teach?(L.ok?`학생 ${L.n}명 접속`:'서버 창이 꺼졌어요'):(L.ok?'투표 연결됨':'연결이 끊겼어요. 다시 잇는 중');const m=$('#joined');if(m)m.textContent=L.n};
+const avg=k=>{const a=[1,2,3].map(i=>tot(k,i)),n=a[0]+a[1]+a[2];return n?`평균 ${((a[0]+2*a[1]+3*a[2])/n).toFixed(1)}점 (${n}명)`:'아직 없음'};
+const typing=()=>/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName||'');
+const redraw=()=>{if(typing())L.dirty=true;else{L.dirty=false;render()}};
+const poll1=async()=>{const r=await fetch('api/state?c='+CID,{cache:'no-store'});if(!r.ok||!/json/.test(r.headers.get('content-type')||''))throw 0;const d=await r.json();let re=!L.on;
+ L.on=true;L.ok=true;L.teach=d.teacher;L.n=d.n;L.t=d.t||{};L.urls=d.urls||[];
+ if(d.sid!==L.sid){L.sid=d.sid;L.sent={};L.shared={};L.cur=null;re=true;
+  if(L.teach){if(S.sid!==d.sid){S.t={};S.sid=d.sid}}
+  else if(S.sid!==d.sid){S.z={};if(hasWork())L.gate=true;else S.sid=d.sid}}
+ if(L.teach){if(re&&!L.met){S.teach=true;L.met=true;L.join=S.v==='home'}}
+ else{S.teach=false;if(!L.gate){S.z=S.z||{};for(const k in d.z)if(d.z[k]>(S.z[k]||0)){unpick(k);S.z[k]=d.z[k];re=true}
+   PROPS.forEach(k=>{const t=d.props[k];if(t!==undefined&&t!==L.shared[k]){L.shared[k]=t;try{const a=JSON.parse(decodeURIComponent(t));S.s[k]=a;S.s[k+'V']=(S.s[k+'V']||[]).filter(i=>a.some(x=>x.i===i));re=true}catch(e){}}});
+   if(d.cur!==L.cur){const f=L.cur!==undefined&&d.cur;L.cur=d.cur;if(f&&d.cur!==S.v){document.activeElement?.blur?.();go(d.cur);re=false}}}}
+ re?redraw():patch();return d};
+const loop=async()=>{try{await poll1();if(L.dirty&&!typing())redraw();await flush()}catch(e){if(!L.on)return;L.ok=false;patch()}setTimeout(loop,1200+Math.random()*400)};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(L.dirty)redraw()},150));
+// 접속 주소용 QR (버전 2-L, 32글자까지)
+const qr=t=>{const N=25,bits=[],add=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};if(t.length>32)return'';add(4,4);add(t.length,8);for(const c of t)add(c.charCodeAt(0),8);add(0,Math.min(4,272-bits.length));while(bits.length%8)bits.push(0);
+ const d=[];for(let i=0;i<bits.length;i+=8)d.push(parseInt(bits.slice(i,i+8).join(''),2));for(let i=0;d.length<34;i++)d.push(i%2?17:236);
+ const E=[],G=[];let x=1;for(let i=0;i<255;i++){E[i]=x;G[x]=i;x<<=1;if(x>255)x^=285}const mul=(a,b)=>a&&b?E[(G[a]+G[b])%255]:0;
+ let g=[1];for(let i=0;i<10;i++){const h=Array(g.length+1).fill(0);g.forEach((v,j)=>{h[j]^=v;h[j+1]^=mul(v,E[i])});g=h}
+ const r=[...d,...Array(10).fill(0)];for(let i=0;i<34;i++){const f=r[i];g.forEach((v,j)=>r[i+j]^=mul(v,f))}const w=[...d,...r.slice(34)].flatMap(v=>[7,6,5,4,3,2,1,0].map(i=>v>>i&1));
+ const m=Array.from({length:N},()=>Array(N).fill(null)),fin=(R,C)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++)if(m[R+i]&&R+i<N&&C+j>=0&&C+j<N)m[R+i][C+j]=+((i>=0&&i<=6&&(j===0||j===6))||(j>=0&&j<=6&&(i===0||i===6))||(i>1&&i<5&&j>1&&j<5))};fin(0,0);fin(0,18);fin(18,0);
+ for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)m[18+i][18+j]=+(Math.max(Math.abs(i),Math.abs(j))!==1);for(let i=8;i<17;i++)m[6][i]=m[i][6]=+(i%2===0);
+ for(let i=0;i<15;i++){const b=30660>>i&1;m[i<6?i:i<8?i+1:N-15+i][8]=b;m[8][i<8?N-i-1:i<9?7:14-i]=b}m[17][8]=1;
+ let p=0,up=true;for(let c=24;c>0;c-=2){if(c===6)c--;for(let q=0;q<N;q++){const R=up?24-q:q;for(const C of [c,c-1])if(m[R][C]===null)m[R][C]=(w[p++]||0)^((R+C)%2===0?1:0)}up=!up}
+ return `<svg id="qr" viewBox="-3 -3 31 31" role="img" aria-label="학생 접속 QR 코드" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h31v31h-31z"/><path fill="#000" d="${m.map((a,R)=>a.map((v,C)=>v?`M${C} ${R}h1v1h-1z`:'').join('')).join('')}"/></svg>`};
+const joinBox=()=>{const u=L.urls[L.ui||0];return `<div class="wrap join"><div>${u?qr(u):''}</div><div class="st"><h2>학생은 여기로 접속하세요</h2>${u?`<p class="url">${esc(u)}</p><p>교실의 같은 와이파이에 연결한 뒤 QR을 찍거나 주소를 입력해요.</p>${L.urls.length>1?`<div class="row">${L.urls.map((x,i)=>btn('ui',i,'주소 '+(i+1),on(i===(L.ui||0)))).join('')}</div><p class="mut">열리지 않으면 다른 주소를 눌러 보세요.</p>`:''}`:'<p>이 PC가 와이파이나 유선망에 연결되어 있지 않아요.</p>'}<p style="font-size:22px"><b id="joined">${L.n}</b>명 접속</p>${btn('join','','닫기')}</div></div>`};
+const gateBox=()=>`<main class="wrap st"><div class="box"><h2>이 기기에 이전 기록이 있어요</h2><p>다른 학생이 쓰던 기기라면 새로 시작하세요. 내가 쓰던 기기라면 이어서 할 수 있어요.</p><div class="row">${btn('gnew','','새로 시작하기','class="go"')}${btn('gkeep','','내 기록 이어서 하기')}</div><p class="mut">새로 시작하면 이 기기의 이전 기록은 지워져요.</p></div></main>`;
+
+/* ---------- 동기유발 애니메이션 ---------- */
+const at=(x,y,z,c,h)=>`<g transform="translate(${x} ${y}) scale(${z})"><g class="${c}">${h}</g></g>`;
+const bot=(x,y,z=1,c='pop',m='M-14 12q14 10 28 0')=>at(x,y,z,c,`<path d="M0-62v18" stroke="#562d76" stroke-width="5"/><circle cy="-66" r="8" fill="#ff8a4a"/><rect x="-46" y="-46" width="92" height="74" rx="24" fill="#cca5eb"/><path d="M22-46a24 24 0 0 1 24 24V4a24 24 0 0 1-24 24z" fill="#b58ad8"/><rect x="-34" y="-30" width="68" height="46" rx="16" fill="#2b1040"/><circle cx="-14" cy="-10" r="6" fill="#fff"/><circle cx="14" cy="-10" r="6" fill="#fff"/><path d="${m.replace(/12/,'3')}" fill="none" stroke="#ff8a4a" stroke-width="4" stroke-linecap="round"/><path d="M-32 34h64l8 52h-80z" fill="#8c66ab"/><circle cy="56" r="9" fill="#ff8a4a"/>`);
+const kid=(x,y,z=1,c='pop',col='#d14b00')=>at(x,y,z,c,`<path d="M-44 170V90q0-60 44-60t44 60v80z" fill="${col}"/><path d="M8 31q36 6 36 59v80H18z" fill="#0002"/><rect x="-9" y="16" width="18" height="22" fill="#dfae88"/><circle cy="-8" r="32" fill="#f0c9a8"/><path d="M-34-6q-2-36 34-36t34 36q-12-20-34-18-20 0-34 18z" fill="#3b2a33"/><circle cx="-11" cy="-4" r="3.5" fill="#2b1040"/><circle cx="11" cy="-4" r="3.5" fill="#2b1040"/><path d="M-7 10h14" stroke="#a3583a" stroke-width="3" stroke-linecap="round"/>`);
+const say=(x,y,w,t,c='pop d2')=>at(x,y,1,c,`<rect x="${-w/2}" y="-26" width="${w}" height="52" rx="18" fill="#fff"/><path d="M-10 24l-8 20 30-20z" fill="#fff"/><text y="7" text-anchor="middle" font-size="20" font-weight="700" fill="#2b1040">${t}</text>`);
+const ph=(x,y,z,c,h)=>at(x,y,z,c,`<rect x="-58" y="-100" width="116" height="200" rx="18" fill="#1d1028"/><rect x="-50" y="-88" width="100" height="176" rx="8" fill="#f6eefc"/>${h}`);
+const bars=(col,c='')=>[0,1,2,3].map(i=>`<rect class="inl d${i+2}" x="-42" y="${-74+i*40}" width="84" height="30" rx="6" fill="${col[i%col.length]}"/>`).join('');
+const floor=(sky,gr)=>`<rect width="640" height="360" fill="${sky}"/><path d="M0 290h640v70H0z" fill="${gr}"/>`;
+const word=(x,y,t,s,f,c='pop')=>at(x,y,1,c,`<text text-anchor="middle" font-size="${s}" font-family="Do Hyeon,Malgun Gothic,sans-serif" fill="${f}">${t}</text>`);
+const chip=(x,y,t,c)=>at(x,y,1,c,`<rect x="-62" y="-24" width="124" height="48" rx="12" fill="#fff"/><text y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#562d76">${t}</text>`);
+const frameArt=(x,y,z,c)=>at(x,y,z,c,'<rect x="-100" y="-76" width="200" height="152" fill="#a3583a"/><rect x="-86" y="-62" width="172" height="124" fill="#8ec5e8"/><circle cx="44" cy="-26" r="18" fill="#ffd27a"/><path d="M-86 62V20l46-42 40 40 26-22 60 50v16z" fill="#562d76"/><path d="M-86 62V40q50-20 90 0t82-6v28z" fill="#8c66ab"/>');
+const N1='#3a1a54',N2='#2b1040',DAY='#ffd9bf',DAY2='#e89a6c',LAV='#e2cdf2',LAV2='#a884c4';
+const FILMS={
+home:['AI, 어디까지 맡길까요?',[
+['아침 알람부터 길 찾기, 영상 추천까지. AI는 이미 우리 하루에 들어와 있어요.',floor(DAY,DAY2)+kid(180,206,1.35)+ph(400,180,1.1,'inr',bars(['#cca5eb','#ff8a4a']))+chip(545,90,'길 찾기','pop d3')+chip(545,160,'추천 영상','pop d4')+chip(545,230,'번역','pop d5')],
+['그러던 어느 날, AI가 물어요. “이 일, 제가 대신 정해도 될까요?”',floor(LAV,LAV2)+kid(190,206,1.35,'')+bot(450,190,1.45,'inr')+say(400,54,300,'제가 대신 정해도 될까요?')],
+['글을 써 주고, 볼 것을 골라 주고, 사람을 평가하는 일까지 맡기도 해요.',floor(N1,N2)+bot(320,110,1,'bob')+chip(130,235,'글쓰기','inl d1')+chip(320,235,'골라 주기','pop d3')+chip(510,235,'평가하기','inr d5')],
+['그런데 그 결정이 잘못되었다면, 누가 책임져야 할까요?',floor(N2,'#1d0b2c')+bot(320,215,1.2,'shake','M-14 18q14-10 28 0')+word(150,170,'?',130,'#ff8a4a','pop d1')+word(500,150,'?',170,'#cca5eb','pop d3')],
+['이제 여러분이 결정할 차례예요.',floor('#562d76',N1)+[0,1,2,3,4].map(i=>at(96+i*112,190,1,'up d'+(i+1),`<path d="M-46 100V-30a46 46 0 0 1 92 0v130z" fill="#f6eefc"/><path d="M-34 100V-26a34 34 0 0 1 68 0v126z" fill="${['#ff8a4a','#cca5eb','#ffd27a','#ff8a4a','#cca5eb'][i]}"/><circle cx="20" cy="42" r="5" fill="#2b1040"/>`)).join('')]]],
+visa:['심사대에 선 AI들',[
+['인간 세상의 입국 심사대에 AI들이 줄을 섰어요.',floor(LAV,LAV2)+`<path d="M0 44h640v48H0z" fill="#562d76"/>`+word(320,78,'입국 심사',28,'#fff','')+[0,1,2,3].map(i=>bot(110+i*140,218,.85,'inl d'+(4-i))).join('')],
+['“저는 숙제를 대신해 드려요.” “저는 사람인 척 대화해요.”',floor(LAV,LAV2)+bot(180,215,1.2,'inl')+bot(460,215,1.2,'inr d3')+say(180,70,230,'숙제를 대신해 드려요','pop d1')+say(460,70,230,'사람인 척 대화해요','pop d5')],
+['편리해 보이지만, 걱정되는 점도 있어요.',floor(N1,N2)+at(320,170,1,'sway','<path d="M-190 0h380" stroke="#f6eefc" stroke-width="10" stroke-linecap="round"/>'+'<rect x="-250" y="10" width="130" height="60" rx="12" fill="#cca5eb"/><text x="-185" y="48" text-anchor="middle" font-size="24" font-weight="700" fill="#2b1040">편리함</text><rect x="120" y="10" width="130" height="60" rx="12" fill="#ff8a4a"/><text x="185" y="48" text-anchor="middle" font-size="24" font-weight="700" fill="#2b1040">걱정</text>')+'<path d="M320 176l-50 114h100z" fill="#8c66ab"/>'],
+['도장은 여러분 손에 있어요. 무엇을 기준으로 찍을까요?',floor('#fffaf2',LAV)+at(250,180,1,'','<rect x="-130" y="-120" width="260" height="210" rx="8" fill="#fff" stroke="#562d76" stroke-width="5"/><rect x="-104" y="-92" width="70" height="80" fill="#cca5eb"/><path d="M-14-80h110M-14-52h110M-14-24h70" stroke="#a884c4" stroke-width="9"/>')+at(270,222,1,'pop d4','<g transform="rotate(-9)"><rect x="-78" y="-30" width="156" height="58" rx="8" fill="none" stroke="#c23a00" stroke-width="6"/><text y="12" text-anchor="middle" font-size="32" font-weight="700" fill="#c23a00">통과 ?</text></g>')+at(490,170,1.4,'stamp','<rect x="-44" y="30" width="88" height="24" rx="6" fill="#d14b00"/><path d="M-16 30V-8a18 18 0 1 1 32 0v38z" fill="#a33b00"/>')]]],
+brain:['마감 전날 밤',[
+['내일이 마감이에요. 빈 화면만 바라본 지 벌써 한 시간.',floor(N2,'#1d0b2c')+'<circle cx="540" cy="70" r="32" fill="#ffd27a"/>'+kid(210,206,1.35)+at(430,190,1,'inr','<rect x="-110" y="-78" width="220" height="140" rx="10" fill="#8c66ab"/><rect x="-98" y="-66" width="196" height="116" fill="#fff"/><path d="M-140 62h280l14 20h-308z" fill="#cca5eb"/><path class="blink" d="M-78-46v28" stroke="#2b1040" stroke-width="4"/>')],
+['그때 AI가 말을 걸어요. “제가 도와드릴까요?”',floor(N1,N2)+kid(190,206,1.35,'')+bot(450,190,1.4,'inr')+say(410,54,250,'제가 도와드릴까요?')],
+['맡기면 금방 끝날 것 같고, 직접 하자니 막막해요.',floor(N1,N2)+kid(320,206,1.35,'sway')+chip(120,140,'맡길까?','inl d1')+chip(520,140,'직접 할까?','inr d3')],
+['AI에게 어디까지 맡겨도 될까요? 내 생각은 어디에 있어야 할까요?',floor('#562d76',N1)+kid(150,216,1.2,'')+bot(490,206,1.2,'')+at(320,150,1.5,'carry','<path d="M-4-26q-14-10-24 2-16 2-12 18-8 14 6 22 4 16 30 14zM4-26q14-10 24 2 16 2 12 18 8 14-6 22-4 16-30 14z" fill="#f3a77e"/>')+word(320,62,'?',56,'#ffd27a','pop d4')]]],
+fair:['같은 검색, 다른 화면',[
+['두 친구가 같은 앱에서 같은 낱말을 검색했어요.',floor(DAY,DAY2)+kid(150,210,1.25,'inl')+kid(490,210,1.25,'inr','#562d76')+at(320,130,1,'pop d2','<rect x="-120" y="-30" width="240" height="60" rx="30" fill="#fff"/><circle cx="-84" r="12" fill="none" stroke="#562d76" stroke-width="6"/><path d="M-75 9l12 12" stroke="#562d76" stroke-width="6"/><text x="16" y="8" text-anchor="middle" font-size="22" font-weight="700" fill="#2b1040">같은 검색어</text>')],
+['그런데 나온 화면이 서로 달라요.',floor(LAV,LAV2)+ph(200,178,1.4,'',bars(['#ff8a4a','#ffd27a']))+ph(440,178,1.4,'',bars(['#562d76','#8c66ab']))],
+['누가, 무엇을 보고 골라 준 걸까요?',floor(N1,N2)+bot(320,190,1.4,'bob')+chip(110,110,'검색 기록','inl d1')+chip(110,220,'본 시간','inl d3')+chip(530,110,'나이','inr d2')+chip(530,220,'사는 곳','inr d4')],
+['AI가 영상이 아니라 사람을 고른다면, 그 결정은 공정할까요?',floor(N2,'#1d0b2c')+bot(320,152,.95,'')+[0,1,2,3].map(i=>kid(100+i*146,262,.72,'up d'+(i+1),['#d14b00','#8c66ab','#ffd27a','#cca5eb'][i])).join('')+word(320,52,'누구를 뽑을까?',34,'#fff','pop d5')]]],
+real:['1분 만에 퍼진 메시지',[
+['단체방에 메시지가 하나 올라왔어요. “이거 봤어? 빨리 퍼뜨려!”',floor(DAY,DAY2)+ph(320,178,1.55,'up','<rect class="inl d2" x="-42" y="-72" width="78" height="26" rx="8" fill="#fff"/><text class="inl d2" x="-36" y="-54" font-size="13" font-weight="700" fill="#2b1040">이거 봤어?</text><rect class="inl d3" x="-42" y="-38" width="84" height="54" rx="8" fill="#8c66ab"/><path class="inl d3" d="M-8-24l20 13-20 13z" fill="#fff"/><rect class="inl d5" x="-42" y="24" width="84" height="26" rx="8" fill="#fff"/><text class="inl d5" x="-36" y="42" font-size="13" font-weight="700" fill="#2b1040">퍼뜨려 줘!</text>')],
+['1분도 안 되어 모두에게 퍼졌어요.',floor(N1,N1)+[[120,80],[220,250],[330,60],[430,270],[540,110],[90,290],[580,250]].map((p,i)=>`<path class="fade d${i%5+1}" d="M320 175L${p[0]} ${p[1]}" stroke="#ff8a4a" stroke-width="4"/>`+at(p[0],p[1],1,'pop d'+(i%5+1),'<circle r="24" fill="#cca5eb"/><circle cy="-5" r="8" fill="#2b1040"/><path d="M-13 14q13-18 26 0z" fill="#2b1040"/>')).join('')+at(320,175,1,'','<circle r="40" fill="#ff8a4a"/><path d="M-10-16l26 16-26 16z" fill="#fff"/>')],
+['그런데 이거, 진짜일까요?',floor('#562d76',N1)+at(320,165,2.1,'pop','<path d="M0-42a40 42 0 0 0 0 84z" fill="#f0c9a8"/><path d="M0-42h34v18h-10v18h10v24H22v24H0z" fill="#cca5eb"/><circle cx="-15" cy="-6" r="4" fill="#2b1040"/><rect x="9" y="-10" width="9" height="8" fill="#2b1040"/><path d="M-14 16q14 8 14 4h14" stroke="#2b1040" stroke-width="3" fill="none"/>')+word(130,190,'REAL',50,'#fff','inl d2')+word(515,190,'FAKE',50,'#ff8a4a','inr d3')],
+['공유 버튼을 누르기 전, 여러분은 무엇을 확인하나요?',floor(N2,'#1d0b2c')+at(320,180,1,'bob','<rect x="-130" y="-46" width="260" height="92" rx="46" fill="#d14b00"/><text y="15" text-anchor="middle" font-size="42" font-weight="700" fill="#fff">공유하기</text>')+at(480,240,1.3,'stamp','<path d="M0 0l0 54 14-12 10 22 12-6-10-20h18z" fill="#fff" stroke="#2b1040" stroke-width="3"/>')]]],
+court:['대상 작품의 비밀',[
+['공모전 대상 작품이 발표됐어요. 모두가 박수를 쳤죠.',floor(DAY,DAY2)+frameArt(320,150,1.25,'up')+at(450,240,1.2,'pop d4','<path d="M-16 20l-8 40 24-14 24 14-8-40z" fill="#562d76"/><circle r="28" fill="#ffd27a"/><text y="8" text-anchor="middle" font-size="20" font-weight="700" fill="#2b1040">대상</text>')],
+['그때 누군가 말했어요. “이 그림, AI로 만들었대요.”',floor(LAV,LAV2)+bot(510,200,1.1,'inr d3')+frameArt(345,195,1.1,'')+kid(110,216,1.1,'','#562d76')+say(180,54,270,'AI로 만들었대요','pop d1')],
+['학생은 말해요. “수없이 고르고, 제가 고쳤어요.”',floor(N1,N2)+kid(170,206,1.4,'')+frameArt(450,170,1,'inr')+say(210,50,270,'제가 고르고 고쳤어요','pop d2')],
+['이 작품의 주인은 누구일까요? 법정에서 만나요.',floor('#562d76',N1)+'<rect x="230" y="262" width="180" height="26" rx="8" fill="#a33b00"/>'+at(330,170,1.5,'gavel','<g transform="rotate(-20)"><rect x="-40" y="-22" width="80" height="44" rx="5" fill="#d14b00"/><rect x="-50" y="-27" width="14" height="54" rx="5" fill="#a33b00"/><rect x="36" y="-27" width="14" height="54" rx="5" fill="#a33b00"/><rect x="-6" y="-100" width="12" height="80" rx="6" fill="#cca5eb"/></g>')+word(120,180,'사람?',44,'#fff','inl d3')+word(530,180,'AI?',44,'#ffd27a','inr d5')]]]};
+const F={id:'',i:0,play:false,voice:false,tm:0};
+const talk=t=>{try{speechSynthesis.cancel();if(F.voice&&F.play){const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}}catch(e){}};
+const filmIn=()=>{const [t,s]=FILMS[F.id],c=s[F.i];return `<div class="stage">${`<svg viewBox="0 0 640 360" class="${F.play||F.i?'':'still'}" role="img" aria-label="${esc(c[0])}">${c[1]}</svg>`}${!F.play&&!F.i?btn('fplay','','▶ 재생','class="go big"'):''}</div><p class="cap" aria-live="polite">${!F.play&&!F.i?`<b>${t}</b>`:c[0]}</p><div class="row ctl">${btn('fplay','',F.play?'멈춤':'재생')}${s.map((_,i)=>btn('fgo',i,i+1,`aria-label="장면 ${i+1}" ${i===F.i?'aria-current="true"':''}`)).join('')}${btn('fvoice','','소리로 읽기',on(F.voice))}</div>`};
+const film=id=>{if(F.id!==id){clearTimeout(F.tm);Object.assign(F,{id,i:0,play:false});talk('')}return `<div class="film" id="film">${filmIn()}</div>`};
+const show=()=>{clearTimeout(F.tm);const e=$('#film');if(!e){F.play=false;talk('');return}const a=document.activeElement,k=e.contains(a)?[a.dataset.a,a.dataset.k]:null;e.innerHTML=filmIn();if(k)[...e.querySelectorAll('[data-a]')].find(b=>b.dataset.a===k[0]&&b.dataset.k===k[1])?.focus({preventScroll:true});
+ const s=FILMS[F.id][1];talk(s[F.i][0]);if(F.play)F.tm=setTimeout(()=>{if(F.i<s.length-1)F.i++;else F.play=false;show()},Math.max(5200,s[F.i][0].length*(F.voice?190:140)))};
+
+/* ---------- 틀 ---------- */
+const ending=(id,n)=>{const e=P.find(p=>p.id===id).e[n],k=id+'.z'+n,inp=i=>`<input id="z${n}${i}" data-x="${k+i}" value="${esc(S.x[k+i])}" aria-label="빈칸 ${i+1}">`;
+ return `<p>앞에서 내린 판단을 돌아보며 문장을 완성해요. 완성한 문장은 내 기록에 남아요.</p><div class="box say">${e[0]} ${inp(0)} ${e[1]?e[1]+' '+inp(1)+' ':''}${e[2]}<br>왜냐하면 ${inp(2)} 때문이다.</div>${btn('go','record','내 기록 보기','class="go"')}`};
+const sents=p=>p.e.map((e,n)=>{const z=i=>(S.x[p.id+'.z'+n+i]||'').trim();return z(0)?`${e[0]} ${z(0)}${e[1]?e[1]+' '+(z(1)||'…'):''}${e[2]}${z(2)?` 왜냐하면 ${z(2)} 때문이다.`:''}`:''}).filter(Boolean);
+const EX={};EVI.forEach((e,i)=>EX['real.e'+i]='증거 '+e[0]);TALK.forEach((t,i)=>EX['court.n'+i]=t+' 주장');SVC.forEach((s,i)=>{EX['fair.d'+i]=s[0]+' 사용 데이터';EX['fair.val'+i]=s[0]+' 부딪히는 가치'});
+const lines=p=>{const r=[],b=p.id+'.',s=S.s,L=o=>STEPS.filter((_,i)=>o?.[i]!=null).map(t=>t+' '+TT[o[STEPS.indexOf(t)]]).join(', ');
+ for(const k in Q)if(k.startsWith(b)&&(S.p[k]!=null||S.x[k+'.r']||S.x[k+'.c'])){const c=S.x[k+'.c'],i=k.match(/^visa\.v(\d)/)?.[1],m=i&&s['pr'+i]||{},g=v=>Object.keys(m).filter(n=>m[n]===v).map(n=>PR[n][0]).join(', ');r.push([Q[k][0],[S.p[k]!=null?Q[k][1][S.p[k]][0]:'',g(1)&&'지키는 원칙: '+g(1),g(2)&&'어기는 원칙: '+g(2),S.x[k+'.r'],c&&'조건: '+c].filter(Boolean).join(' / ')])}
+ for(const k in MQ)if(k.startsWith(b)&&s[k]?.length)r.push([MQ[k][0],s[k].map(i=>MQ[k][1][i]).join(', ')]);
+ if(p.id==='visa'&&s.mg)MATCH.forEach((c,i)=>s.mg[i]!=null&&r.push([c[0],PR[s.mg[i]][0]]));
+ if(p.id==='brain'){const c=s.so?.[0]||{};COLS.forEach((n,j)=>{const l=STEPS.filter((_,i)=>c[i]===j);l.length&&r.push([n,l.join(', ')])});L(s.lb)&&r.push(['우리 모둠의 라벨',L(s.lb)]);L(s.lm)&&r.push(['내 과제의 라벨',L(s.lm)])}
+ if(p.id==='fair'){s.ru!=null&&r.push(['고른 추천 규칙',RULES[s.ru][0]]);SVC.forEach((v,i)=>{const c=s['cr'+i]||{};CRIT.forEach((q,n)=>c[n]!=null&&r.push([v[0]+', '+q,['예','아니오','알 수 없음'][c[n]]]))})}
+ if(p.id==='real'){s.no?.length&&r.push(['확인할 순서',s.no.map(i=>CHK[i][0]).join(' → ')]);s.pk?.length&&r.push(['판정의 근거가 된 증거',s.pk.map(i=>'ABCDEF'[i]).join(', ')]);if(Object.keys(S.x).some(k=>/^real\.p/.test(k)))r.push(['정보검증 절차 '+(S.x['real.pname']||''),STP.map((_,i)=>[pv(i,0),pv(i,1)].filter(Boolean).join(': ')).filter(Boolean).join(' → ')])}
+ const g={visa:['visaP','우리 반 입국 심사 선언'],fair:['fairP','공정한 AI의 조건']}[p.id],c=g&&(s[g[0]]||[]).filter(x=>x.on);c?.length&&r.push([g[1],c.map(x=>x.t).join(' / ')]);
+ for(const k in S.x)if(k.startsWith(b)&&S.x[k]&&!/\.(r|c)$/.test(k)&&!/\.(z\d|p\d|pname)/.test(k))r.push([EX[k]||S.l[k]||'메모',S.x[k]]);return r};
+const record=()=>{const any=P.filter(p=>lines(p).length||sents(p).length);return `<div class="top" style="padding-bottom:22px"><div class="wrap"><h2>내 기록</h2><p>고른 것과 적은 이유가 이 기기에 모여 있어요.</p></div></div><main class="wrap st">
+<div class="row">${btn('copy','','기록 복사하기','class="go"')}${btn('reset','',armed?'한 번 더 누르면 모두 지워져요':'새로 시작하기')}<span id="msg" role="status"></span></div>
+${any.length?any.map(p=>`<section class="st"><h3>${p.t}</h3>${sents(p).map(t=>`<p class="note">${esc(t)}</p>`).join('')}${lines(p).map(l=>`<div><b>${esc(l[0])}</b><p>${esc(l[1])}</p></div>`).join('')}</section>`).join('<hr>'):'<div class="box"><h3>아직 기록이 없어요</h3><p>활동에서 고른 것과 이유가 여기에 차례로 쌓여요.</p></div>'}</main>`};
+const home=()=>`<div class="hero"><div class="wrap"><div class="open"><div><h1>AI 윤리 체험관</h1><p>읽고 끝내지 않아요. 심사관, 설계자, 팩트체크 위원, 배심원이 되어 직접 결정하고 그 결과를 마주해요.</p></div>${film('home')}</div><div class="gates">${P.map(p=>btn('go',p.id+'-0',`<svg viewBox="0 0 120 120" aria-hidden="true">${p.i}</svg><i>${p.h}</i><b>${p.t}</b><small>${p.s}</small>`,'class="gate"')).join('')}</div></div></div>
+<main class="wrap g2"><div class="st"><h3>학생이 쓸 때</h3><p>정답을 맞히는 활동이 아니에요. 무엇을 기준으로 왜 그렇게 판단했는지 적는 것이 가장 중요해요. 이름은 쓰지 않아도 돼요.</p></div><div class="st"><h3>선생님이 전자칠판에 띄울 때</h3><p>위의 ‘선생님 화면’을 켜면 선택지를 누를 때마다 한 명씩 집계돼요. 타이머와 발문도 함께 나와요. 수업용 폴더의 ‘수업 시작’ 파일로 열면 학생이 각자 기기에서 고른 것이 바로 집계돼요.</p></div></main>`;
+const render=()=>{const f=document.activeElement,fk=f?.dataset?.a?[f.dataset.a,f.dataset.k]:null,y=scrollY,nx=0;
+ const m=S.v.match(/^(\w+)-(\d)$/),p=m&&P.find(x=>x.id===m[1]),n=p?Math.min(p.a.length,+m[2]):0;let b;
+ if(S.v==='record')b=record();else if(!p)b=home();else b=`<div class="top"><div class="wrap"><h2>${p.t}</h2><p>${p.h}. ${p.s}</p><nav aria-label="동기유발"><b>시작</b>${btn('go',p.id+'-0','여는 이야기',n===0?'aria-current="true"':'')}</nav>${[0,4].map(o=>`<nav aria-label="${p.n+(o?1:0)}차시"><b>${p.n+(o?1:0)}차시</b>${p.a.slice(o,o?99:4).map((a,i)=>btn('go',p.id+'-'+(o+i+1),`${a[0]==='수업을 마치며'?'':o+i+1+'. '}${a[0]}`,n===o+i+1?'aria-current="true"':'')).join('')}</nav>`).join('')}</div></div><main class="wrap st">${n?`<h2>${p.a[n-1][0]}</h2>${p.a[n-1][1]()}`:`<h2>${FILMS[p.id][0]}</h2>${film(p.id)}`}<div class="row" style="justify-content:space-between;margin-top:36px">${n?btn('go',p.id+'-'+(n-1),n>1?'이전 활동':'여는 이야기'):'<span></span>'}${n<p.a.length?btn('go',p.id+'-'+(n+1),n?'다음 활동':'활동 시작하기','class="go"'):btn('go','record','내 기록 보기','class="go"')}</div></main>`;
+ $('#app').innerHTML=`<header><div class="wrap">${btn('go','home','AI 윤리 체험관','class="logo"')}${btn('go','record','내 기록')}${L.on?'<span id="net" role="status"></span>':''}${pupil()?'':btn('teach','','선생님 화면',on(S.teach))}</div></header>${S.teach?`<div class="tb"><div class="wrap"><b>타이머</b>${[1,2,3,5,8].map(t=>btn('time',t*60,t+'분')).join('')}<span style="flex:1"></span>${L.on?btn('join','','학생 접속 QR',on(L.join))+btn('follow','','학생 화면 함께 이동',on(L.follow)):''}${btn('zero','',L.on?'이 화면 다시 투표':'이 화면 집계 지우기')}${L.on?btn('newc','',L.arm?'한 번 더 누르면 투표가 모두 지워져요':'새 반 시작'):''}</div></div>`:''}${L.on&&S.teach&&L.join?joinBox():''}${L.gate&&pupil()?gateBox():b}`;patch();share();flush();if(!$('#film')&&F.id){clearTimeout(F.tm);F.id='';F.play=false;talk('')}
+ scrollTo(0,y);
+ if(fk)[...document.querySelectorAll('[data-a]')].find(e=>e.dataset.a===fk[0]&&e.dataset.k===fk[1])?.focus({preventScroll:true});save()};
+
+/* ---------- 타이머 ---------- */
+let end=0,tid=0,after=null;const clk=$('#clock');
+const stop=()=>{clearInterval(tid);clk.hidden=true;after=null};
+const timer=(s,f)=>{clearInterval(tid);after=f;end=Date.now()+s*1000;clk.hidden=false;const tick=()=>{const l=Math.ceil((end-Date.now())/1000);clk.textContent=l>0?`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`:'시간 끝';if(l<=0){clearInterval(tid);const g=after;after=null;g&&g();setTimeout(()=>{if(Date.now()>=end)clk.hidden=true},4000)}};tick();tid=setInterval(tick,200)};
+clk.onclick=stop;
+
+/* ---------- 조작 ---------- */
+const go=v=>{if(L.on&&L.teach){L.join=false;if(L.follow)tell({a:'go',v})}S.v=v;armed=false;sel=null;S.s.show=null;try{if(location.hash.slice(1)!==v)location.hash=v}catch(e){}render();scrollTo(0,0)};
+const place=(i,j)=>{const c=S.s.cd||0,a=S.s.so=S.s.so||[{}];(a[c]=a[c]||{})[i]=j;sel=null};
+const obj=k=>S.s[k]=S.s[k]||{},tog=(o,k,v)=>o[k]===v?delete o[k]:o[k]=v;
+const H={go,fplay(){const s=FILMS[F.id][1];if(!F.play&&F.i===s.length-1)F.i=0;F.play=!F.play;show()},fgo(i){F.i=+i;show()},fvoice(){F.voice=!F.voice;show()},teach(){S.teach=!S.teach},
+ pick(k,i){if(S.teach){const t=S.t[k]=S.t[k]||[];t[i]=(t[i]||0)+1;for(let n=0;n<Q[k][1].length;n++)t[n]=t[n]||0}else S.p[k]===+i?delete S.p[k]:S.p[k]=+i},
+ minus(k,i){const t=S.t[k];if(t?.[i])t[i]--},
+ zero(){const k=new Set([...document.querySelectorAll('[data-n],[data-avg]')].map(e=>(e.dataset.n||e.dataset.avg).split('|')[0]));k.forEach(x=>delete S.t[x]);if(L.on&&k.size)tell({a:'clear',v:[...k].join(',')})},
+ join(){L.join=!L.join},ui(i){L.ui=+i},follow(){L.follow=!L.follow;tell({a:'go',v:L.follow?S.v:''})},
+ newc(){if(!L.arm){L.arm=true;return}L.arm=false;L.follow=false;S.t={};PROPS.forEach(k=>delete S.s[k]);tell({a:'new',v:''})},
+ gnew(){S=fresh();S.sid=L.sid;L.gate=false;L.shared={};save()},gkeep(){S.sid=L.sid;L.gate=false;L.shared={}},
+ pvote(k,i,m){const a=S.s[k+'V']=S.s[k+'V']||[],n=a.indexOf(+i);if(n>=0)a.splice(n,1);else if(a.length<+m)a.push(+i)},
+ set(k,i){S.s[k]=+i;if(k==='sp')S.s.show=null;sel=null},
+ match(n){obj('mg')[S.s.m||0]=+n},mark(i,n,v){tog(obj('pr'+i),n,+v)},first(i,n){S.s['f'+i]=n},
+ card(i){sel=sel===+i?null:+i},put(j){if(sel!=null)place(sel,+j)},
+ lab(k,i,j){tog(obj(k),i,+j)},mul(k,i){const a=S.s[k]=S.s[k]||[],n=a.indexOf(+i);n<0?a.push(+i):a.splice(n,1)},ord(i){const a=S.s.no=S.s.no||[],n=a.indexOf(+i);n<0?a.push(+i):a.splice(n,1)},
+ addp(k){const v=$('#new-'+k).value.trim();const a=S.s[k]=S.s[k]||[];if(v&&a.length<20)a.push({t:v,i:a.reduce((m,y)=>Math.max(m,y.i??-1),-1)+1})},selp(k,i,m){const a=S.s[k];if(a[i].on)a[i].on=false;else if(a.filter(x=>x.on).length<+m)a[i].on=true},delp(k,i){S.s[k].splice(+i,1)},rule(i){S.s.ru=+i;S.s.dy=0},day(){S.s.dy=(S.s.dy||0)+1},day0(){S.s.dy=0},us(i,j){obj('us')[i]=+j},
+ crit(i,n,j){tog(obj('cr'+i),n,+j)},cx(i){const o=obj('cx');o[i]=!o[i]},ev(i){obj('ev')[i]=1},
+ pk(i){const a=S.s.pk=S.s.pk||[],n=a.indexOf(+i);n<0?a.push(+i):a.splice(n,1)},star(i,n){const o=obj('star');o[i]=o[i]===+n?+n-1:+n},
+ time(s){timer(+s)},ten(i){S.s.show=+i;timer(10,()=>{S.s.show=null;render()})},
+ reveal(i){const o=obj('rv');o[i]=!o[i];S.s.show=null},ans(i,j){(S.q[i]=S.q[i]||{text:''}).a=+j},qdel(i){S.q[i]=null},
+ reset(){if(!armed){armed=true;return}const q=S.q,t=S.teach,c=S.t,d=S.sid,z=S.z;S=fresh();S.q=q;S.teach=t;if(L.on){S.t=c;S.sid=d;S.z=z;L.shared=L.teach?L.shared:{}}S.v='record';armed=false}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=b.dataset.k;
+ if(a==='copy'){const t=P.map(p=>{const l=lines(p),s=sents(p).join('\n');return l.length||s?`[${p.t}]\n${s?s+'\n':''}${l.map(x=>`- ${x[0]}: ${x[1]}`).join('\n')}`:''}).filter(Boolean).join('\n\n');const m=$('#msg');if(!t){m.textContent='아직 복사할 기록이 없어요.';return}
+  const old=()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();let k=false;try{k=document.execCommand('copy')}catch(e){}x.remove();return k},bad=()=>m.textContent=old()?'복사했어요. 과제함이나 게시판에 붙여 넣으세요.':'복사가 막혀 있어요. 아래 글을 직접 선택해 복사해 주세요.';try{navigator.clipboard.writeText(t).then(()=>m.textContent='복사했어요. 과제함이나 게시판에 붙여 넣으세요.',bad)}catch(x){bad()}return}
+ if(a!=='reset')armed=false;if(a!=='newc')L.arm=false;H[a](...k.split('|'));if(a!=='go'&&a[0]!=='f'||a==='first'||a==='follow')render()});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.x){S.x[d.x]=e.target.value;if(d.l)S.l[d.x]=d.l;save()}else if(d.q){const i=+d.q;S.q[i]=e.target.value.trim()?{a:0,...S.q[i],img:null,text:e.target.value}:null;save()}});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.q)render();if(d.file==null||!e.target.files[0])return;const i=+d.file,u=URL.createObjectURL(e.target.files[0]),im=new Image();
+ im.onload=()=>{const r=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.q[i]={a:S.q[i]?.a??0,text:'',img:c.toDataURL('image/jpeg',.8)};URL.revokeObjectURL(u);render()};im.src=u});
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-card]');if(c){sel=+c.dataset.card;e.dataTransfer.setData('text','c')}});
+document.addEventListener('dragover',e=>{if(e.target.closest?.('[data-col]')&&sel!=null)e.preventDefault()});
+document.addEventListener('drop',e=>{const c=e.target.closest?.('[data-col]');if(c&&sel!=null){e.preventDefault();place(sel,+c.dataset.col);render()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';if(h!==S.v)go(h)});
+const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s)S={...fresh(),...s};S.s.show=null;S.v=location.hash.slice(1)||(d?.S?S.v:'home');render();if(location.protocol==='http:')loop()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
